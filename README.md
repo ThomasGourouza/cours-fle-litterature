@@ -13,6 +13,7 @@ Un atelier pour fabriquer, avec Claude Code, des cours complets d'étude de text
 | Cours | Auteur | Genre | Lien |
 |---|---|---|---|
 | La Parure | Guy de Maupassant | conte (1884) | [cours/la-parure](https://thomasgourouza.github.io/cours-fle-litterature/cours/la-parure/) |
+| Jeannot et Colin | Voltaire | conte philosophique (1764) | [cours/jeannot-et-colin](https://thomasgourouza.github.io/cours-fle-litterature/cours/jeannot-et-colin/) |
 
 ## Créer un cours
 

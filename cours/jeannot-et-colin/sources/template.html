@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>{{TITRE}} — Dossier pédagogique</title>
+<style>
+@page { size: A4; margin: 20mm 18mm 20mm 18mm;
+  @bottom-center { content: counter(page); font-family: "Palatino", serif; font-size: 9pt; color: #777; }
+  @top-right { content: "{{AUTEUR_COURT}} · « {{TITRE}} » · {{NIVEAU_PDF}}"; font-family: "Avenir Next", "Helvetica Neue", sans-serif; font-size: 7.5pt; color: #999; letter-spacing: .04em; }
+}
+@page :first { @bottom-center { content: none; } @top-right { content: none; } }
+:root { --accent: #7a1f2b; --accent-soft: #f6eeee; --ink: #1f1d1b; --muted: #6b6560; --rule: #d9d2cb; --gold: #a47c2c; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Palatino", "Book Antiqua", "Iowan Old Style", Georgia, serif; font-size: 10.6pt; line-height: 1.5; color: var(--ink); background: #fff; margin: 0; hyphens: auto; }
+h1, h2, h3, h4, .sans { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
+h2 { font-size: 19pt; color: var(--accent); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 1.5px solid var(--accent); font-weight: 600; letter-spacing: -.01em; }
+h2 .num { color: var(--gold); margin-right: .3em; }
+h3 { font-size: 12.5pt; color: var(--accent); margin: 6mm 0 2mm; font-weight: 600; }
+h4 { font-size: 10.5pt; margin: 4mm 0 1.5mm; font-weight: 600; color: #3a3632; }
+p { margin: 0 0 2.2mm; text-align: justify; }
+.chapter { break-before: page; }
+.avoid { break-inside: avoid; }
+h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+table.avoid, .schema, .timeline { break-before: avoid; }
+em.cit, .cit { font-style: italic; color: #4a2a2e; }
+.box { border: 1px solid var(--rule); border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 3mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; border-radius: 0 3px 3px 0; }
+.box.gold { border-left-color: var(--gold); background: #faf6ec; }
+.box.grey { border-left-color: #8a847d; background: #f5f4f2; }
+.box-title { font-family: "Avenir Next", "Helvetica Neue", sans-serif; font-weight: 600; font-size: 9pt; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 1.5mm; }
+.box.gold .box-title { color: var(--gold); }
+.box.grey .box-title { color: #5b5650; }
+.box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.6pt; break-inside: auto; }
+th { font-family: "Avenir Next", "Helvetica Neue", sans-serif; font-weight: 600; font-size: 8.6pt; text-align: left; background: var(--accent); color: #fff; padding: 1.6mm 2mm; }
+td { border-bottom: 1px solid var(--rule); padding: 1.4mm 2mm; vertical-align: top; }
+tr { break-inside: avoid; }
+tr:nth-child(even) td { background: #faf8f6; }
+.write { border-bottom: 1px dotted #aaa; display: inline-block; min-width: 30mm; }
+.lines { margin: 1mm 0 3mm; }
+.lines div { border-bottom: 1px dotted #b9b2ab; height: 7mm; }
+.tag { display: inline-block; font-family: "Avenir Next", sans-serif; font-size: 7.5pt; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: .3mm 1.8mm; border-radius: 2mm; background: var(--gold); color: #fff; vertical-align: middle; margin-left: 1.5mm; }
+.tag.c1 { background: var(--accent); }
+.small { font-size: 9pt; color: var(--muted); }
+.cols2 { column-count: 2; column-gap: 8mm; }
+.cols2 > * { break-inside: avoid; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+
+/* Cover */
+.cover { height: 257mm; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+.cover .top { font-family: "Avenir Next", sans-serif; font-size: 9pt; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
+.cover .mid { text-align: left; border-left: 3px solid var(--accent); padding-left: 9mm; }
+.cover .author { font-family: "Avenir Next", sans-serif; font-size: 13pt; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 4mm; }
+.cover h1 { font-family: "Palatino", serif; font-size: 52pt; font-weight: normal; color: var(--accent); margin: 0; line-height: 1; font-style: italic; }
+.cover .date { font-size: 12pt; color: var(--muted); margin-top: 3mm; }
+.cover .subtitle { font-size: 15pt; margin-top: 12mm; line-height: 1.4; }
+.cover .ornament { font-size: 22pt; color: var(--gold); margin: 6mm 0; letter-spacing: .5em; }
+.cover .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; font-size: 9.5pt; border-top: 1px solid var(--rule); padding-top: 5mm; }
+.cover .meta b { display: block; font-family: "Avenir Next", sans-serif; font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 1mm; }
+.toc { margin-top: 4mm; }
+.toc li { list-style: none; display: flex; justify-content: space-between; border-bottom: 1px dotted var(--rule); padding: 1.2mm 0; margin: 0; }
+.toc { padding-left: 0; }
+
+/* Text */
+.texte { font-size: 11pt; line-height: 1.62; }
+.texte h2 { text-align: center; border: none; font-family: "Palatino", serif; font-weight: normal; font-size: 22pt; letter-spacing: .2em; margin-bottom: 1mm; }
+.texte .src { text-align: center; color: var(--muted); font-size: 9pt; margin-bottom: 7mm; }
+.texte p.par { position: relative; text-indent: 6mm; margin: 0 0 1.2mm; }
+.texte p.par .n { position: absolute; left: -12mm; width: 9mm; text-align: right; text-indent: 0; font-family: "Avenir Next", sans-serif; font-size: 7.2pt; color: var(--gold); top: .45em; }
+.texte { padding-left: 10mm; }
+.texte .sep { text-align: center; color: var(--gold); margin: 3mm 0; font-size: 13pt; letter-spacing: .6em; }
+.texte .part { font-family: "Avenir Next", sans-serif; font-size: 7.5pt; letter-spacing: .15em; color: #b0a89f; text-transform: uppercase; text-align: center; margin: -2mm 0 2mm; }
+sup.fn { font-family: "Avenir Next", sans-serif; font-size: 6.5pt; color: var(--accent); font-weight: 600; margin-left: .3mm; }
+.notes { font-size: 8.8pt; line-height: 1.4; column-count: 2; column-gap: 7mm; border-top: 1px solid var(--rule); padding-top: 3mm; margin-top: 6mm; }
+.notes p { text-align: left; margin-bottom: 1.2mm; break-inside: avoid; }
+.notes b { color: var(--accent); }
+
+.qlist > li { margin-bottom: 2.4mm; }
+.corr p, .corr li { font-size: 9.8pt; }
+.corr h4 { color: var(--accent); }
+.schema { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; margin: 3mm 0; }
+.schema div { border: 1px solid var(--rule); border-top: 3px solid var(--accent); padding: 2mm; font-size: 8.8pt; min-height: 30mm; background: #fcfbfa; }
+.schema div b { display: block; font-family: "Avenir Next", sans-serif; font-size: 7.6pt; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 1mm; }
+.timeline { display: flex; gap: 0; margin: 3mm 0 4mm; }
+.timeline div { flex: 1; padding: 2mm; font-size: 8.4pt; border-top: 4px solid var(--gold); margin-right: 1mm; background: #faf6ec; }
+.timeline div b { display: block; font-family: "Avenir Next", sans-serif; font-size: 7.5pt; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ============ COUVERTURE ============ -->
+<section class="cover">
+  <div class="top">Dossier pédagogique · Français langue étrangère · Étude de texte</div>
+  <div class="mid">
+    <div class="author">{{AUTEUR}}</div>
+    <h1>{{TITRE}}</h1>
+    <div class="date">{{PARUTION}}</div>
+    <div class="ornament">⁂</div>
+    <div class="subtitle">Texte intégral annoté<br>Compréhension · Vocabulaire · Grammaire<br>Explication de texte · Production écrite et orale<br>Corrigés</div>
+  </div>
+  <div>
+    <div class="meta">
+      <div><b>Niveau</b>{{NIVEAU}} (CECRL)<br>Lycée, université, adultes</div>
+      <div><b>Durée indicative</b>{{DUREE}}</div>
+      <div><b>Source du texte</b>{{SOURCE_LONGUE}}</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOMMAIRE / OBJECTIFS ============ -->
+<section class="chapter">
+  <h2>Sommaire et objectifs</h2>
+  <ol class="toc">
+    <li><span>Avant la lecture : l'auteur, l'époque, le genre</span><span>§ 0</span></li>
+    <li><span>Le texte intégral annoté</span><span>Texte</span></li>
+    <li><span>1. Compréhension</span><span>Séance 1</span></li>
+    <li><span>2. Vocabulaire</span><span>Séance 1–2</span></li>
+    <li><span>3. Grammaire</span><span>Séance 2</span></li>
+    <li><span>4. Analyse littéraire et explications de texte</span><span>Séance 3</span></li>
+    <li><span>5. Production écrite</span><span>Séance 4</span></li>
+    <li><span>6. Production orale</span><span>Séance 4</span></li>
+    <li><span>Corrigés et éléments de réponse</span><span>Annexe</span></li>
+    <li><span>Pour aller plus loin</span><span>Annexe</span></li>
+  </ol>
+
+  <h3>Objectifs</h3>
+  <div class="grid2">
+    <div class="box">
+      <div class="box-title">Objectifs linguistiques</div>
+      <ul>
+        <li>Enrichir le lexique de l'éducation, du savoir, de l'argent et de la vanité.</li>
+        <li>Reconnaître les mots dont le sens a changé depuis le XVIII<sup>e</sup> siècle (<i>heureux, fortune, honnête homme…</i>).</li>
+        <li>Maîtriser passé simple et imparfait ; comprendre l'effet du présent de narration.</li>
+        <li>Rapporter des paroles (discours direct, indirect, indirect libre).</li>
+        <li>Employer le subjonctif (volonté, nécessité, jugement) et reconnaître l'imparfait du subjonctif.</li>
+        <li>Exprimer la restriction et la négation (<i>ne… que, ne… point, ni… ni</i>).</li>
+      </ul>
+    </div>
+    <div class="box gold">
+      <div class="box-title">Objectifs littéraires et culturels</div>
+      <ul>
+        <li>Découvrir Voltaire, la philosophie des Lumières et la société d'Ancien Régime.</li>
+        <li>Comprendre le genre du conte philosophique et sa morale.</li>
+        <li>Analyser l'ironie : antiphrase, fausse naïveté, chute de phrase.</li>
+        <li>Mener une explication linéaire (méthode française).</li>
+        <li>Débattre de l'éducation : apprendre pour savoir, ou pour plaire et réussir ?</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Déroulement proposé</h3>
+  <table class="avoid">
+    <tr><th style="width:16%">Séance</th><th style="width:42%">En classe</th><th>Travail personnel</th></tr>
+    <tr><td><b>1</b></td><td>Anticipation (titre, contexte). Lecture expressive des parties I et II. Compréhension globale. Glossaire.</td><td>Lire les parties III et IV. Exercices de vocabulaire 1 à 3.</td></tr>
+    <tr><td><b>2</b></td><td>Compréhension détaillée, vrai/faux, schéma narratif. Grammaire : temps du récit, discours rapporté, subjonctif.</td><td>Exercices de grammaire. Relire les § 6 à 10 à voix haute.</td></tr>
+    <tr><td><b>3</b></td><td>Explication linéaire du conseil d'éducation (collective) ; explication du dénouement (en groupes). Axes de lecture.</td><td>Préparer un sujet de production écrite.</td></tr>
+    <tr><td><b>4</b></td><td>Production orale : lecture, jeu de rôle, débat, exposés. Retour sur les écrits.</td><td>Rendre la production écrite finale.</td></tr>
+  </table>
+
+  <div class="box grey">
+    <div class="box-title">Conventions</div>
+    <p>Les paragraphes du texte sont numérotés en marge (§ 1 à § 33). Les questions y renvoient. Le conte n'a pas de divisions dans l'original : pour l'étude, il est découpé en <b>quatre parties</b>, séparées par le signe <b>⁂</b>. Le texte suit l'orthographe de l'édition de 1877 (<i>très-indécis</i>, <i>théatin</i>). Les mots suivis d'un petit chiffre sont expliqués dans les notes, à la fin du texte. <span class="tag c1">C1</span> signale une question d'approfondissement.</p>
+  </div>
+
+  <div class="box grey">
+    <div class="box-title">Les personnages</div>
+    <table style="margin:0">
+      <tr><th style="width:30%">Personnage</th><th>Qui est-ce ?</th></tr>
+      <tr><td><b>Jeannot</b></td><td>Fils d'un marchand de mulets enrichi. Il devient « le marquis de La Jeannotière ».</td></tr>
+      <tr><td><b>Colin</b></td><td>Son camarade d'école, fils d'un laboureur (paysan). Tendre et fidèle.</td></tr>
+      <tr><td><b>M. et Mme Jeannot</b></td><td>Les parents de Jeannot, enrichis dans les affaires, devenus « M. et Mme de La Jeannotière ».</td></tr>
+      <tr><td><b>Le gouverneur</b></td><td>Chargé de l'éducation du jeune marquis. Élégant, mais il « ne savait rien ».</td></tr>
+      <tr><td><b>Le bel esprit</b></td><td>Auteur à la mode invité pour donner son avis : « l'aimable ignorant ».</td></tr>
+      <tr><td>Personnages secondaires</td><td>La jeune veuve, l'officier, le théatin (le confesseur de la mère), la femme de Colin.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ AVANT LA LECTURE ============ -->
+<section class="chapter">
+  <h2><span class="num">0</span>Avant la lecture</h2>
+
+  <h3>Voltaire (1694 – 1778)</h3>
+  <p>François-Marie Arouet, qui prend le nom de <b>Voltaire</b>, naît à Paris en 1694 dans une famille bourgeoise : son père est notaire. Il fait ses études chez les jésuites, au collège Louis-le-Grand, puis fréquente très jeune les salons de la haute société. Son esprit insolent lui vaut d'être enfermé deux fois à la Bastille, puis de s'exiler en Angleterre (1726-1728). Il y admire la liberté de pensée, le commerce et la science de Newton, qu'il fera connaître en France. Voltaire connaît donc de l'intérieur le monde qu'il décrit dans « Jeannot et Colin » : les nobles, les enrichis, les beaux esprits des salons.</p>
+  <p>Poète, auteur de tragédies, historien, il devient le plus célèbre écrivain de son temps. C'est aussi un <b>philosophe des Lumières</b> : il combat le fanatisme et l'intolérance religieuse, défend la raison, le travail et l'utilité sociale. En 1759, il acquiert le domaine de <b>Ferney</b>, près de la frontière suisse, où il s'installe bientôt et fait prospérer des ateliers et des cultures. C'est l'époque de ses contes les plus célèbres : <i>Candide</i> (1759), puis <i>L'Ingénu</i> (1767). Il meurt à Paris en 1778, quelques mois après un retour triomphal dans la capitale.</p>
+
+  <h3>Le contexte : la France de Louis XV</h3>
+  <ul>
+    <li><b>Une société d'ordres</b> : la noblesse, le clergé et le tiers état (tous les autres). Les paysans paient l'essentiel des impôts.</li>
+    <li><b>L'argent et la noblesse</b> : les financiers et les fournisseurs des armées font des fortunes rapides. Avec leur argent, ils achètent des terres, des titres, des charges, et imitent le mode de vie des nobles. On se moque de ces <b>parvenus</b>.</li>
+    <li><b>Le « monde »</b> : la bonne société parisienne vit dans les salons. Il faut y briller par la conversation, l'élégance, les petits vers. Le savoir sérieux y passe pour ennuyeux.</li>
+    <li><b>Le grand débat sur l'éducation</b> : en 1762, deux ans avant ce conte, Rousseau publie <i>Émile, ou De l'éducation</i>. Que faut-il apprendre aux enfants ? La question passionne l'époque.</li>
+  </ul>
+
+  <h3>Le genre : le conte philosophique</h3>
+  <p>Le <b>conte philosophique</b> est un récit bref et plaisant qui transmet une <b>idée</b>. Ses personnages sont des <b>types</b> plutôt que des individus, l'action est rapide, parfois invraisemblable, et l'auteur se sert de l'<b>ironie</b> pour critiquer la société sans le dire directement. Le lecteur doit comprendre ce que le texte veut dire au-delà de ce qu'il dit. « Jeannot et Colin » paraît en 1764 dans un recueil publié sous un faux nom, les <i>Contes de Guillaume Vadé</i>. Il est aussi proche du <b>conte moral</b>, alors à la mode : une histoire édifiante, qui se termine par une leçon de sagesse.</p>
+
+  <div class="box gold">
+    <div class="box-title">Activité d'anticipation (oral, 15 min)</div>
+    <ol>
+      <li>« Jeannot » et « Colin » sont des prénoms populaires (des diminutifs de <i>Jean</i> et de <i>Nicolas</i>). Qu'attendez-vous d'une histoire qui porte ces deux noms ?</li>
+      <li>Le père de Jeannot devient très riche et achète un titre de noblesse : « M. de La Jeannotière ». Que pensez-vous de ce nouveau nom ?</li>
+      <li>Selon vous, qu'est-ce qu'il faut apprendre à un enfant pour qu'il « réussisse dans le monde » ? Faites une liste, puis comparez avec un voisin.</li>
+      <li>Avez-vous déjà perdu de vue un ami d'enfance parce que vos vies étaient devenues très différentes ? Que s'est-il passé ?</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ TEXTE ============ -->
+<section class="chapter texte">
+  <h2>{{TITRE_MAJ}}</h2>
+  <div class="src">{{AUTEUR}} · {{SOURCE}} · texte intégral</div>
+  {{TEXTE}}
+  <div class="notes">
+    {{NOTES}}
+  </div>
+</section>
+
+<!-- ============ 1. COMPRÉHENSION ============ -->
+<section class="chapter">
+  <h2><span class="num">1</span>Compréhension</h2>
+
+  <h3>A. Compréhension globale <span class="tag">B2</span></h3>
+  <ol class="qlist">
+    <li>Qui sont les personnages principaux ? Présentez chacun en une phrase.</li>
+    <li>Où se passe l'histoire ? À quelle époque ? Relevez trois indices de cette époque.</li>
+    <li>Qui raconte l'histoire ? Le narrateur s'adresse-t-il au lecteur ? Relevez un passage où il se présente comme un témoin sérieux (§ 1) et un passage où il s'adresse au lecteur (§ 4).</li>
+    <li>Le conte est découpé en quatre parties. Donnez un titre à chacune.
+      <table>
+        <tr><th style="width:18%">Partie</th><th style="width:16%">§</th><th>Titre proposé</th></tr>
+        <tr><td>I</td><td>1 – 5</td><td><span class="write" style="min-width:90mm">&nbsp;</span></td></tr>
+        <tr><td>II</td><td>6 – 22</td><td><span class="write" style="min-width:90mm">&nbsp;</span></td></tr>
+        <tr><td>III</td><td>23 – 30</td><td><span class="write" style="min-width:90mm">&nbsp;</span></td></tr>
+        <tr><td>IV</td><td>31 – 33</td><td><span class="write" style="min-width:90mm">&nbsp;</span></td></tr>
+      </table>
+    </li>
+    <li>Résumez l'histoire en cinq phrases maximum, au présent.</li>
+  </ol>
+
+  <h3>B. Compréhension détaillée <span class="tag">B2</span><span class="tag c1">C1</span></h3>
+
+  <h4>Partie I (§ 1–5) : deux amis séparés par l'argent</h4>
+  <ol class="qlist" start="6">
+    <li>Comparez les origines de Jeannot et de Colin (§ 1). Quel détail montre que le père de Colin n'est pas riche ?</li>
+    <li>Que reçoit Jeannot (§ 3) ? Comment change-t-il aussitôt ? Relevez les trois verbes qui le montrent.</li>
+    <li>Comment le père de Jeannot a-t-il fait fortune (§ 4) ? Le narrateur trouve-t-il ces moyens honnêtes ? Relevez une phrase ironique.</li>
+    <li>Que signifie le nouveau nom « M. de La Jeannotière » ? Qu'a acheté le père pour le porter ?</li>
+    <li>Comment Colin réagit-il au départ de Jeannot, puis à son silence (§ 3 et 5) ?</li>
+  </ol>
+
+  <h4>Partie II (§ 6–22) : le conseil d'éducation</h4>
+  <ol class="qlist" start="11">
+    <li>Qui sont le gouverneur et l'auteur invité à dîner (§ 6) ? Sont-ils compétents pour décider de l'éducation d'un enfant ?</li>
+    <li>Quel argument le bel esprit donne-t-il contre le latin (§ 7) ? Ce raisonnement est-il logique ?</li>
+    <li>Quelles questions pose la mère au § 8 ? Qu'est-ce qu'elles révèlent de ce qui compte pour elle ?</li>
+    <li>Faites la liste des savoirs proposés puis refusés du § 6 au § 22. Pour chacun, notez l'argument donné.</li>
+    <li>Selon le gouverneur (§ 17), comment les gens de qualité peuvent-ils tout savoir « sans avoir rien appris » ? Que révèle la parenthèse de cette phrase ?</li>
+    <li>Que montre la phrase : « Monsieur et madame n'entendaient pas trop ce que le gouverneur voulait dire ; mais ils furent entièrement de son avis » (§ 16) ?</li>
+    <li>Que cherche la mère aux § 19 à 21 ? Pourquoi cette scène est-elle comique ?</li>
+    <li>Quelle décision est finalement prise (§ 22) ? Pourquoi cette fin de partie fait-elle rire ?</li>
+  </ol>
+
+  <h4>Partie III (§ 23–30) : grandeur et chute du marquis</h4>
+  <ol class="qlist" start="19">
+    <li>Quel est le seul talent de Jeannot (§ 23) ? Comment obtient-il sa réputation de poète ?</li>
+    <li>Expliquez : « il acquit l'art de parler sans s'entendre, et se perfectionna dans l'habitude de n'être propre à rien » (§ 24).</li>
+    <li>Quelles sont les vraies intentions de la jeune veuve (§ 25) ? Relevez les mots qui les révèlent.</li>
+    <li>Que se passe-t-il chez les parents de Jeannot (§ 26) ? Quelles en sont les causes ?</li>
+    <li>Comment chacun reçoit-il Jeannot ruiné : la veuve, l'officier, le gouverneur, le bel esprit, le théatin (§ 27–29) ? Faites un tableau.</li>
+    <li><span class="tag c1">C1</span> Analysez le dialogue avec le théatin (§ 29), en particulier : « Tant mieux, elle est sûre de son salut. » Que critique Voltaire ?</li>
+  </ol>
+
+  <h4>Partie IV (§ 31–33) : le retour de Colin</h4>
+  <ol class="qlist" start="25">
+    <li>Décrivez l'arrivée de Colin (§ 31) : la voiture, l'homme, sa femme. Quelle impression donne-t-il ?</li>
+    <li>Quelles sont les premières paroles de Colin à Jeannot ? Que révèlent-elles de son caractère ?</li>
+    <li>Comment Colin a-t-il réussi (§ 32) ? Que veut dire : « nous n'avons point changé d'état » ?</li>
+    <li>Que comprend Jeannot au § 33 ? Expliquez son exclamation : « Quelle instruction ! »</li>
+    <li>Que deviennent, à la fin, Jeannot, ses parents et Colin ?</li>
+    <li><span class="tag c1">C1</span> Quelle est la morale du conte ? Qui l'exprime : le narrateur ou les personnages ?</li>
+    <li><span class="tag c1">C1</span> Comparez le début (§ 1–3) et la fin (§ 31–33) du conte. Quels éléments se répondent ?</li>
+  </ol>
+
+  <h3 class="avoid">C. Vrai ou faux ? Justifiez avec une citation.</h3>
+  <table>
+    <tr><th style="width:62%">Affirmation</th><th style="width:10%">V / F</th><th>Justification (§)</th></tr>
+    <tr><td>1. Jeannot et Colin sont nés dans des familles nobles.</td><td></td><td></td></tr>
+    <tr><td>2. Colin est jaloux du bel habit de Jeannot.</td><td></td><td></td></tr>
+    <tr><td>3. Jeannot répond à la lettre de Colin.</td><td></td><td></td></tr>
+    <tr><td>4. Le père de Jeannot a fait fortune grâce à un travail honnête.</td><td></td><td></td></tr>
+    <tr><td>5. Le gouverneur est un homme savant.</td><td></td><td></td></tr>
+    <tr><td>6. Le bel esprit ne sait pas le latin.</td><td></td><td></td></tr>
+    <tr><td>7. On décide finalement que le jeune marquis étudiera le blason.</td><td></td><td></td></tr>
+    <tr><td>8. Jeannot écrit ses chansons sans l'aide de personne.</td><td></td><td></td></tr>
+    <tr><td>9. La veuve offre un emploi à la mère de Jeannot.</td><td></td><td></td></tr>
+    <tr><td>10. Colin, devenu riche, a acheté un titre de noblesse.</td><td></td><td></td></tr>
+  </table>
+
+  <h3 class="avoid">D. Le schéma narratif</h3>
+  <p>Complétez le schéma en indiquant les paragraphes et un résumé d'une ligne pour chaque étape.</p>
+  <div class="schema avoid">
+    <div><b>Situation initiale</b>§ …… <br><br></div>
+    <div><b>Élément perturbateur</b>§ …… <br><br></div>
+    <div><b>Péripéties</b>§ …… <br><br></div>
+    <div><b>Élément de résolution</b>§ …… <br><br></div>
+    <div><b>Situation finale</b>§ …… <br><br></div>
+  </div>
+</section>
+
+<!-- ============ 2. VOCABULAIRE ============ -->
+<section class="chapter">
+  <h2><span class="num">2</span>Vocabulaire</h2>
+
+  <h3>A. Glossaire du texte</h3>
+  <table>
+    <tr><th style="width:22%">Mot ou expression</th><th style="width:6%">§</th><th>Sens dans le texte</th></tr>
+    <tr><td><b>digne de foi</b></td><td>1</td><td>À qui on peut faire confiance, qui dit la vérité.</td></tr>
+    <tr><td><b>un laboureur</b></td><td>1</td><td>Paysan qui cultive la terre.</td></tr>
+    <tr><td><b>une privauté</b></td><td>2</td><td>Familiarité, geste d'intimité.</td></tr>
+    <tr><td><b>se ressouvenir</b></td><td>2</td><td>Se rappeler (forme ancienne de <i>se souvenir</i>).</td></tr>
+    <tr><td><b>un habit</b></td><td>3</td><td>Vêtement d'homme élégant (veste à basques) ; plus largement, un vêtement.</td></tr>
+    <tr><td><b>un air de supériorité</b></td><td>3</td><td>Attitude de quelqu'un qui se croit meilleur que les autres.</td></tr>
+    <tr><td><b>sentir son néant</b></td><td>3</td><td>Se sentir sans valeur, sans importance.</td></tr>
+    <tr><td><b>la pompe</b></td><td>3</td><td>Le luxe d'apparat, la magnificence affichée.</td></tr>
+    <tr><td><b>heureux</b></td><td>4</td><td>Ici : qui a de la chance (sens ancien).</td></tr>
+    <tr><td><b>la fortune</b></td><td>4</td><td>Ici : le sort, le hasard qui élève ou abaisse (sens ancien) ; ailleurs : la richesse.</td></tr>
+    <tr><td><b>un gredin</b></td><td>4</td><td>Personne méprisable, sans valeur ni argent.</td></tr>
+    <tr><td><b>parvenir</b></td><td>4</td><td>Réussir socialement, s'élever (d'où <i>un parvenu</i>).</td></tr>
+    <tr><td><b>congratuler</b></td><td>5</td><td>Féliciter (aujourd'hui ironique ou vieilli).</td></tr>
+    <tr><td><b>un gouverneur</b></td><td>6</td><td>Précepteur chargé de l'éducation d'un jeune noble.</td></tr>
+    <tr><td><b>du bel air</b></td><td>6</td><td>Élégant, à la mode, qui a les manières du beau monde.</td></tr>
+    <tr><td><b>un pupille</b></td><td>6</td><td>Enfant confié à un tuteur ou à un éducateur.</td></tr>
+    <tr><td><b>un arbitre</b></td><td>6</td><td>Personne choisie pour trancher un désaccord.</td></tr>
+    <tr><td><b>un bel esprit</b></td><td>7</td><td>Homme brillant en société, souvent superficiel.</td></tr>
+    <tr><td><b>bien m'en a pris</b></td><td>7</td><td>J'ai bien fait, cela m'a été utile.</td></tr>
+    <tr><td><b>ébloui</b></td><td>8</td><td>Impressionné au point de ne plus réfléchir.</td></tr>
+    <tr><td><b>passer condamnation</b></td><td>8</td><td>Reconnaître qu'on a tort, céder.</td></tr>
+    <tr><td><b>égarer</b></td><td>8</td><td>Faire perdre son chemin.</td></tr>
+    <tr><td><b>à point nommé</b></td><td>10</td><td>Exactement au bon moment, quand il faut.</td></tr>
+    <tr><td><b>indécis</b></td><td>11</td><td>Qui n'arrive pas à se décider.</td></tr>
+    <tr><td><b>débrouiller</b></td><td>14</td><td>Démêler, mettre en ordre, éclaircir.</td></tr>
+    <tr><td><b>étouffer</b></td><td>15</td><td>Ici : empêcher de se développer.</td></tr>
+    <tr><td><b>la magnificence</b></td><td>17</td><td>Générosité fastueuse, dépenses somptueuses.</td></tr>
+    <tr><td><b>les gens de qualité</b></td><td>17</td><td>Les nobles, la haute société.</td></tr>
+    <tr><td><b>la bonne compagnie</b></td><td>18</td><td>La bonne société, le beau monde.</td></tr>
+    <tr><td><b>s'aviser de</b></td><td>18</td><td>Avoir l'idée de, oser.</td></tr>
+    <tr><td><b>le fatras</b></td><td>19</td><td>Amas confus de choses sans valeur.</td></tr>
+    <tr><td><b>ouïr dire</b></td><td>19</td><td>Entendre dire (verbe <i>ouïr</i>, vieilli).</td></tr>
+    <tr><td><b>les armoiries</b> (f. pl.)</td><td>22</td><td>Emblèmes d'une famille noble (les <i>armes</i>).</td></tr>
+    <tr><td><b>un vaudeville</b></td><td>23</td><td>Chanson légère sur un air connu.</td></tr>
+    <tr><td><b>faire l'amour</b></td><td>8, 24</td><td>Faire la cour, chercher à séduire (sens ancien).</td></tr>
+    <tr><td><b>solliciter</b></td><td>24</td><td>Demander avec insistance une faveur.</td></tr>
+    <tr><td><b>subjuguer</b></td><td>25</td><td>Séduire complètement, dominer par le charme.</td></tr>
+    <tr><td><b>les prémices</b> (f. pl.)</td><td>26</td><td>Les premiers moments, le commencement.</td></tr>
+    <tr><td><b>effaré</b></td><td>26</td><td>Affolé, très troublé.</td></tr>
+    <tr><td><b>un huissier</b></td><td>26</td><td>Officier de justice chargé de saisir les biens des débiteurs.</td></tr>
+    <tr><td><b>un créancier</b></td><td>26</td><td>Personne à qui l'on doit de l'argent.</td></tr>
+    <tr><td><b>éperdument</b></td><td>27</td><td>Passionnément, follement.</td></tr>
+    <tr><td><b>bien tourné</b></td><td>27</td><td>Bien bâti, de belle allure.</td></tr>
+    <tr><td><b>accrédité</b></td><td>29</td><td>Influent, qui a la confiance des gens importants.</td></tr>
+    <tr><td><b>le salut</b></td><td>29</td><td>Dans la religion chrétienne : le fait d'aller au paradis après la mort.</td></tr>
+    <tr><td><b>la mendicité</b></td><td>29</td><td>L'état de celui qui doit mendier pour vivre.</td></tr>
+    <tr><td><b>rebondi</b></td><td>31</td><td>Rond, bien nourri.</td></tr>
+    <tr><td><b>l'attirail</b> (m.)</td><td>32</td><td>Ensemble encombrant d'objets, de bagages.</td></tr>
+    <tr><td><b>changer d'état</b></td><td>32</td><td>Changer de condition sociale.</td></tr>
+    <tr><td><b>éperdu</b></td><td>33</td><td>Bouleversé par une émotion violente.</td></tr>
+    <tr><td><b>s'accommoder</b></td><td>33</td><td>Ici : trouver un arrangement, accepter un accord.</td></tr>
+  </table>
+
+  <h3 style="break-before:page">B. Exercices</h3>
+
+  <h4>Exercice 1 — Deux mondes</h4>
+  <p>Classez ces mots du texte dans le tableau. Quel personnage est associé à chaque colonne ?</p>
+  <p class="cit" style="font-style:normal">habit de velours · laboureur · miroir · mulets · pompe · chaudrons · marquisat · manufacture · bel air · fer étamé · carrosse · cuivre · vaudevilles · négociant · régiment · métier · beau monde · coin de terre</p>
+  <table class="avoid">
+    <tr><th>Le monde de l'apparence</th><th>Le monde du travail</th></tr>
+    <tr><td style="height:24mm"></td><td></td></tr>
+  </table>
+
+  <h4>Exercice 2 — Associez chaque mot à sa définition</h4>
+  <div class="grid2">
+    <ol>
+      <li>un gredin</li><li>le fatras</li><li>un fétu</li><li>l'attirail</li><li>un épithalame</li><li>un huissier</li><li>un créancier</li><li>congratuler</li>
+    </ol>
+    <ol type="a">
+      <li>féliciter</li><li>une personne à qui l'on doit de l'argent</li><li>un brin de paille</li><li>un poème pour un mariage</li><li>une personne méprisable</li><li>un officier de justice qui saisit les biens</li><li>un amas confus de choses sans valeur</li><li>un ensemble encombrant d'objets</li>
+    </ol>
+  </div>
+
+  <h4>Exercice 3 — Complétez avec un mot du glossaire (accordez si nécessaire)</h4>
+  <p class="small">Mots : gouverneur · arbitre · bel esprit · créancier · à point nommé · éperdument · subjuguer · parvenir</p>
+  <ol>
+    <li>Les parents ont engagé un …………… pour s'occuper de l'éducation de leur fils.</li>
+    <li>Les deux voisins ne s'entendaient pas : ils ont choisi un notaire comme …………… .</li>
+    <li>Ce …………… brille dans les salons, mais il n'a jamais rien écrit de sérieux.</li>
+    <li>Après la faillite, les …………… ont fait saisir tous les meubles.</li>
+    <li>Le taxi est arrivé …………… : nous allions partir à pied.</li>
+    <li>Il était tombé …………… amoureux d'elle dès le premier regard.</li>
+    <li>Par son charme, la chanteuse a su …………… tout le public.</li>
+    <li>Il voulait …………… à tout prix, quitte à oublier ses amis d'enfance.</li>
+  </ol>
+
+  <h4>Exercice 4 — Familles de mots</h4>
+  <table class="avoid">
+    <tr><th>Verbe</th><th>Nom</th><th>Adjectif / participe</th></tr>
+    <tr><td>mépriser</td><td>le mépris</td><td>……………</td></tr>
+    <tr><td>……………</td><td>l'ignorance</td><td>ignorant</td></tr>
+    <tr><td>éblouir</td><td>……………</td><td>ébloui</td></tr>
+    <tr><td>trahir</td><td>……………</td><td>trahi</td></tr>
+    <tr><td>……………</td><td>la ruine</td><td>ruiné</td></tr>
+    <tr><td>consoler</td><td>……………</td><td>consolé</td></tr>
+    <tr><td>abandonner</td><td>……………</td><td>……………</td></tr>
+  </table>
+
+  <h4>Exercice 5 — Les mots ont une histoire <span class="tag c1">C1</span></h4>
+  <p>Ces mots existent toujours, mais leur sens a changé depuis le XVIII<sup>e</sup> siècle. Retrouvez leur sens dans le texte, puis leur sens le plus courant aujourd'hui.</p>
+  <table>
+    <tr><th style="width:24%">Mot du texte</th><th style="width:8%">§</th><th>Sens dans le texte</th><th>Sens courant aujourd'hui</th></tr>
+    <tr><td>C'est parce qu'on est <b>heureux</b>.</td><td>4</td><td></td><td></td></tr>
+    <tr><td>la <b>fortune</b>, qui élève et qui abaisse les hommes</td><td>4</td><td></td><td></td></tr>
+    <tr><td><b>Fait-on l'amour</b> en latin ?</td><td>8</td><td></td><td></td></tr>
+    <tr><td>un <b>honnête homme</b></td><td>18</td><td></td><td></td></tr>
+    <tr><td>mes <b>gages</b></td><td>26</td><td></td><td></td></tr>
+    <tr><td>nous n'avons point changé d'<b>état</b></td><td>32</td><td></td><td></td></tr>
+  </table>
+
+  <h4>Exercice 6 — Expressions idiomatiques</h4>
+  <p>Expliquez puis employez chaque expression dans une phrase personnelle.</p>
+  <ul class="cols2">
+    <li><i>être digne de foi</i> (§ 1)</li>
+    <li><i>prendre un air de supériorité</i> (§ 3)</li>
+    <li><i>être dans le fil de l'eau</i> (§ 4)</li>
+    <li><i>passer condamnation</i> (§ 8)</li>
+    <li><i>à point nommé</i> (§ 10)</li>
+    <li><i>le fort et le faible</i> (§ 22)</li>
+    <li><i>tête à tête</i> (§ 27)</li>
+    <li><i>avoir beau</i> (§ 31)</li>
+  </ul>
+</section>
+
+<!-- ============ 3. GRAMMAIRE ============ -->
+<section class="chapter">
+  <h2><span class="num">3</span>Grammaire</h2>
+
+  <h3>A. Les temps du récit : passé simple, imparfait et présent de narration</h3>
+  <div class="box">
+    <div class="box-title">Rappel</div>
+    <table style="margin:0">
+      <tr><th style="width:34%">Passé simple</th><th style="width:33%">Imparfait</th><th>Présent de narration</th></tr>
+      <tr><td>Action <b>ponctuelle, achevée</b>, au premier plan ; fait avancer l'histoire.<br><i>« Colin sentit son néant, et pleura. »</i> (§ 3)</td><td><b>Arrière-plan</b> : description, état, habitude, action en cours.<br><i>« Le temps de leurs études était sur le point de finir »</i> (§ 3)</td><td>Présent employé dans un récit au passé : il rend une scène <b>vivante</b>, rapide, comme si on y assistait.<br><i>« Il y court, il arrive à la maison »</i> (§ 26)</td></tr>
+    </table>
+    <p class="small" style="margin-top:2mm">Le passé simple est un temps de l'écrit littéraire. À l'oral, on utilise le passé composé.</p>
+  </div>
+
+  <h4>Exercice 1 — Relevé</h4>
+  <p>Dans le § 3, relevez les verbes conjugués et classez-les en trois colonnes : passé simple, imparfait, présent. Pourquoi Voltaire passe-t-il soudain au présent avec <i>« arrive »</i> et <i>« apporte »</i> ? Quel effet produit la suite <i>« n'étudia plus, se regarda au miroir, et méprisa tout le monde »</i> ?</p>
+
+  <h4>Exercice 2 — Conjuguez les verbes au passé simple ou à l'imparfait</h4>
+  <div class="box grey">
+    <p>Le marquis (être) …………… prêt à s'évanouir ; il (être) …………… traité à peu près de même par tous ses amis, et (apprendre) …………… mieux à connaître le monde dans une journée que dans tout le reste de sa vie.</p>
+    <p>Comme il (être) …………… plongé dans l'accablement du désespoir, il (voir) …………… avancer une chaise roulante, à l'antique. Il y (avoir) …………… dans la chaise un jeune homme grossièrement vêtu ; c'(être) …………… un visage rond et frais qui (respirer) …………… la douceur et la gaieté. Sa petite femme brune (être) …………… cahotée à côté de lui. La voiture n'(aller) …………… pas comme le char d'un petit-maître : le voyageur (avoir) …………… tout le temps de contempler le marquis.</p>
+    <p>Colin (faire) …………… tant qu'il (tirer) …………… le père de prison. Jeannot (retourner) …………… dans sa patrie avec ses parents, qui (reprendre) …………… leur première profession.</p>
+  </div>
+  <p class="small">Vérifiez ensuite avec le texte original (§ 30, 31 et 33). Justifiez chaque choix.</p>
+
+  <h4>Exercice 3 — Le présent de narration <span class="tag c1">C1</span></h4>
+  <p>Relevez les verbes au présent dans la narration (hors paroles des personnages) des § 26, 27 et 31. À quels moments du récit Voltaire emploie-t-il ce temps ? Réécrivez ensuite au passé simple la phrase <i>« À ce nom, le marquis lève les yeux, la voiture s'arrête »</i> (§ 31). Qu'est-ce qui change ?</p>
+
+  <h3>B. Le discours rapporté</h3>
+  <div class="box">
+    <div class="box-title">Trois manières de rapporter des paroles ou des pensées</div>
+    <table style="margin:0">
+      <tr><th style="width:22%">Type</th><th style="width:40%">Caractéristiques</th><th>Exemple</th></tr>
+      <tr><td><b>Discours direct</b></td><td>Paroles citées telles quelles ; tirets ou guillemets ; verbe introducteur.</td><td><i>« Faites des romans, lui dit un bel esprit qui était là »</i> (§ 28)</td></tr>
+      <tr><td><b>Discours indirect</b></td><td>Subordonnée après un verbe de parole ; changements de personnes, de temps et d'indicateurs.</td><td><i>« Celui-ci lui proposa de se faire, comme lui, gouverneur d'enfants. »</i> (§ 28)</td></tr>
+      <tr><td><b>Discours indirect libre</b></td><td>Paroles ou pensées intégrées au récit, sans verbe introducteur ni subordination ; temps du récit, mais ton et ponctuation du personnage.</td><td><i>« Mais qu'apprendra-t-il donc ? car encore faut-il qu'il sache quelque chose »</i> (§ 8)</td></tr>
+    </table>
+  </div>
+
+  <div class="box gold">
+    <div class="box-title">La concordance des temps (verbe introducteur au passé)</div>
+    <table style="margin:0">
+      <tr><th>Discours direct</th><th>Discours indirect</th></tr>
+      <tr><td>présent : « Je ne sais rien. »</td><td>imparfait : Il avoua qu'il ne savait rien.</td></tr>
+      <tr><td>passé composé : « Tu m'as abandonné. »</td><td>plus-que-parfait : Colin dit que Jeannot l'avait abandonné.</td></tr>
+      <tr><td>futur : « Je t'aimerai toujours. »</td><td>conditionnel présent : Il dit qu'il l'aimerait toujours.</td></tr>
+      <tr><td>impératif : « Faites des romans. »</td><td>de + infinitif : Il lui conseilla de faire des romans.</td></tr>
+      <tr><td>question partielle : « Où est votre carrosse ? »</td><td>mot interrogatif : Il demanda où était son carrosse.</td></tr>
+    </table>
+  </div>
+
+  <h4>Exercice 4 — Transformez au discours indirect (verbe introducteur au passé)</h4>
+  <ol>
+    <li>« Que faudra-t-il donc apprendre à mon fils ? » disait-il. (§ 11)</li>
+    <li>« Je veux que mon fils soit un homme d'esprit », dit madame. (§ 8)</li>
+    <li>« Ne nous désespérons pas ; cette jeune veuve m'aime éperdument », dit-il à sa mère. (§ 27)</li>
+    <li>« Allez chez cette pauvre femme, et dites-lui que je lui veux toujours du bien », dit la veuve à Jeannot. (§ 27)</li>
+    <li>« Viens dans l'hôtellerie où je loge me conter le reste », lui dit Colin. (§ 31)</li>
+    <li>« Tu m'as abandonné ; mais tu as beau être grand seigneur, je t'aimerai toujours », dit Colin. (§ 31)</li>
+  </ol>
+
+  <h4>Exercice 5 — Repérez le discours indirect libre <span class="tag c1">C1</span></h4>
+  <p>Relisez le § 8 : <i>« Mais qu'apprendra-t-il donc ? car encore faut-il qu'il sache quelque chose ; ne pourrait-on pas lui montrer un peu de géographie ? »</i> Qui pose ces questions ? Quels indices le montrent, alors qu'il n'y a ni guillemets ni verbe de parole ? Réécrivez la phrase au discours direct, avec un verbe introducteur. Quel effet produit ce mélange des voix ?</p>
+
+  <h3>C. Le subjonctif</h3>
+  <div class="box">
+    <div class="box-title">Rappel : quand emploie-t-on le subjonctif ?</div>
+    <table style="margin:0">
+      <tr><th style="width:36%">Après…</th><th>Exemple du texte</th></tr>
+      <tr><td>un verbe de <b>volonté</b> (vouloir que, désirer que)</td><td><i>« Je veux que mon fils soit un homme d'esprit »</i> (§ 8)</td></tr>
+      <tr><td>une expression de <b>nécessité</b> (il faut que, il suffit que)</td><td><i>« il suffit que monsieur le marquis ait du goût »</i> (§ 17)</td></tr>
+      <tr><td>un <b>jugement</b> (il est bon que, qu'importe que)</td><td><i>« il est bon qu'un jeune seigneur puisse briller »</i> (§ 19)</td></tr>
+      <tr><td>certaines <b>conjonctions</b> (sans que, bien que, pour que)</td><td><i>« sans que ni l'un ni l'autre se donnent la moindre peine »</i> (§ 12)</td></tr>
+      <tr><td>un <b>sentiment</b> (être heureux que, regretter que)</td><td>Pas d'exemple dans le conte. Ex. : <i>Colin est heureux que son ami revienne.</i></td></tr>
+      <tr><td>une <b>relative</b> après une principale négative (il n'y a personne qui…)</td><td><i>« il n'y a point aujourd'hui de barbier qui n'ait ses armoiries »</i> (§ 22)</td></tr>
+    </table>
+  </div>
+
+  <h4>Exercice 6 — Pourquoi le subjonctif ?</h4>
+  <p>Dans chaque phrase, relevez le verbe au subjonctif et dites ce qui l'impose.</p>
+  <ol>
+    <li><i>« Je veux que mon fils soit un homme d'esprit, qu'il réussisse dans le monde »</i> (§ 8)</li>
+    <li><i>« car encore faut-il qu'il sache quelque chose »</i> (§ 8)</li>
+    <li><i>« sans qu'il soit besoin de savoir sous quelle latitude on se trouve »</i> (§ 8)</li>
+    <li><i>« Qu'importe à monsieur votre fils que Charlemagne ait institué les douze pairs de France »</i> (§ 14)</li>
+    <li><i>« il suffit que monsieur le marquis ait du goût »</i> (§ 17)</li>
+    <li><i>« il n'y a point aujourd'hui de barbier qui n'ait ses armoiries »</i> (§ 22)</li>
+  </ol>
+
+  <h4>Exercice 7 — Complétez avec le verbe au subjonctif</h4>
+  <ol>
+    <li>Madame veut que son fils (réussir) …… dans le monde.</li>
+    <li>Le père pense qu'il faut que le jeune marquis (savoir) …… quelque chose.</li>
+    <li>Le gouverneur ne veut pas que son élève (apprendre) …… la géométrie.</li>
+    <li>Selon lui, il suffit que le marquis (avoir) …… du goût.</li>
+    <li>Colin est heureux que Jeannot (revenir) …… au pays avec lui.</li>
+    <li>Bien que Jeannot l'(abandonner, subjonctif passé) …… , Colin l'aime toujours.</li>
+  </ol>
+
+  <h4>Exercice 8 — L'imparfait du subjonctif <span class="tag c1">C1</span></h4>
+  <p>Dans la langue littéraire, quand le verbe principal est au passé (ou au conditionnel), le subjonctif se met à l'<b>imparfait</b>. Ce temps a presque disparu aujourd'hui : il faut savoir le reconnaître. Réécrivez ces phrases en français courant, puis expliquez la différence entre <i>apprît</i> et <i>apprit</i>.</p>
+  <ol>
+    <li><i>« Monsieur voulait que son fils apprît le latin, madame ne le voulait pas. »</i> (§ 6)</li>
+    <li><i>« je m'imagine pourtant qu'il ne serait pas mal qu'il sût un peu d'histoire »</i> (§ 13)</li>
+  </ol>
+
+  <h3>D. La négation et la restriction</h3>
+  <div class="box">
+    <div class="box-title">Rappel</div>
+    <table style="margin:0">
+      <tr><th style="width:30%">Forme</th><th>Exemple du texte</th></tr>
+      <tr><td><b>ne… rien</b>, <b>ne… plus</b></td><td><i>« qui ne savait rien, ne put rien enseigner »</i> (§ 6) · <i>« Jeannot n'étudia plus »</i> (§ 3)</td></tr>
+      <tr><td><b>ne… point</b> (= ne… pas, littéraire)</td><td><i>« nous n'avons point changé d'état »</i> (§ 32)</td></tr>
+      <tr><td><b>ne… ni… ni</b></td><td><i>« n'est ni peintre, ni musicien, ni architecte, ni sculpteur »</i> (§ 17)</td></tr>
+      <tr><td><b>sans</b> + infinitif</td><td><i>« savent tout sans avoir rien appris »</i> (§ 17)</td></tr>
+      <tr><td><b>ne… que</b> (restriction = seulement)</td><td><i>« qui n'avait qu'une fortune médiocre »</i> (§ 25)</td></tr>
+    </table>
+    <p class="small" style="margin-top:2mm">Attention : <i>ne… que</i> n'est pas une vraie négation. <i>Il ne pense qu'à ses gages</i> = il pense seulement à ses gages.</p>
+  </div>
+
+  <h4>Exercice 9 — Reformulez avec « ne… que »</h4>
+  <ol>
+    <li>La géométrie est seulement une mauvaise plaisanterie.</li>
+    <li>Le théatin dirigeait seulement les femmes de la première considération.</li>
+    <li>Il restait seulement à la mère le souvenir de sa fortune.</li>
+    <li>Les richesses servent uniquement à corrompre le cœur.</li>
+    <li>Jeannot a appris seulement à danser.</li>
+  </ol>
+</section>
+
+<!-- ============ 4. ANALYSE ============ -->
+<section class="chapter">
+  <h2><span class="num">4</span>Analyse littéraire et explications de texte</h2>
+
+  <div class="box grey">
+    <div class="box-title">Méthode : l'explication linéaire « à la française »</div>
+    <ol style="margin-bottom:0">
+      <li><b>Introduction</b> : présenter l'auteur et l'œuvre, situer l'extrait, lire le texte, poser une <b>problématique</b> (une question qui guide l'analyse), annoncer les <b>mouvements</b> du texte.</li>
+      <li><b>Développement</b> : suivre le texte dans l'ordre. Pour chaque mouvement : citer, nommer le procédé, interpréter l'effet (<i>citation → procédé → interprétation</i>).</li>
+      <li><b>Conclusion</b> : répondre à la problématique, puis proposer une <b>ouverture</b> (lien avec une autre œuvre ou une autre question).</li>
+    </ol>
+  </div>
+
+  <h3>Explication 1 — Le conseil d'éducation (§ 6 à 10)</h3>
+
+  <h4>Introduction</h4>
+  <p>« Jeannot et Colin » est un conte de Voltaire paru en 1764 dans les <i>Contes de Guillaume Vadé</i>. Le père de Jeannot, marchand de mulets enrichi, vient d'acheter un marquisat et fait venir son fils pour « le mettre à Paris dans le beau monde ». Il faut maintenant l'éduquer. Les parents réunissent un véritable conseil : le gouverneur de l'enfant et un auteur à la mode. Le passage est presque entièrement composé de <b>dialogues</b> : Voltaire laisse parler ses personnages, et c'est leur propre discours qui les condamne.</p>
+  <p><b>Problématique :</b> <i>Comment Voltaire, à travers un débat sur l'éducation, fait-il la satire des parvenus et des faux savants ?</i></p>
+  <p><b>Mouvements :</b> 1) § 6 : une maison sans guide ; 2) § 7–8 : le procès du latin ; 3) § 8–10 : la géographie et l'astronomie, des savoirs « inutiles » pour un riche.</p>
+
+  <h4>Premier mouvement (§ 6) : une maison sans guide</h4>
+  <ul>
+    <li><b>Un éducateur qui ne sait rien.</b> <i>« ce gouverneur, qui était un homme du bel air, et qui ne savait rien, ne put rien enseigner à son pupille »</i> : les deux relatives, coordonnées, opposent l'apparence (<i>du bel air</i>) et le vide (<i>ne savait rien</i>). La répétition de <i>rien</i> crée une conséquence logique et comique : on ne peut pas transmettre ce qu'on n'a pas. Dès la première phrase, le lecteur sait ce que vaudra l'éducation de Jeannot.</li>
+    <li><b>Des parents divisés.</b> <i>« Monsieur voulait que son fils apprît le latin, madame ne le voulait pas. »</i> La phrase est construite en <b>parallélisme</b> et en antithèse, sans connecteur (juxtaposition) : le désaccord est net et sans argument. Les parents sont désignés par <i>Monsieur</i> et <i>madame</i>, comme le feraient leurs domestiques : ils ont pris les manières de leur nouveau rang.</li>
+    <li><b>Un arbitre mal choisi.</b> <i>« Ils prirent pour arbitre un auteur qui était célèbre alors par des ouvrages agréables. »</i> L'adverbe <i>alors</i> suggère que cette célébrité n'a pas duré ; l'adjectif <i>agréables</i> (et non <i>savants</i>, <i>profonds</i>) annonce un homme qui plaît plus qu'il n'instruit. Il est <i>« prié à dîner »</i> : on décide de l'éducation d'un enfant à table, comme d'une affaire mondaine.</li>
+    <li><b>Une flatterie fondée sur une erreur.</b> <i>« comme vous savez le latin, et que vous êtes un homme de la cour… »</i> : le père croit que savoir et rang vont ensemble. Les points de suspension coupent la parole au père, comme l'invité va couper court à l'étude du latin.</li>
+  </ul>
+
+  <h4>Deuxième mouvement (§ 7–8) : le procès du latin</h4>
+  <ul>
+    <li><b>Un aveu fier d'ignorance.</b> <i>« Moi, monsieur, du latin ! je n'en sais pas un mot »</i> : la phrase exclamative, nominale, exprime l'indignation, comme si on l'insultait. L'expression <i>« et bien m'en a pris »</i> transforme l'ignorance en <b>mérite</b> : c'est un renversement des valeurs.</li>
+    <li><b>Un faux raisonnement.</b> <i>« il est clair qu'on parle beaucoup mieux sa langue quand on ne partage pas son application entre elle et les langues étrangères »</i> : la formule <i>il est clair que</i> donne l'apparence de l'évidence à une idée non démontrée. La « preuve » (<i>« Voyez toutes nos dames »</i>) est une <b>généralisation abusive</b>, et la restriction finale (<i>« elles n'ont sur nous cette supériorité que parce qu'elles ne savent pas le latin »</i>) établit une cause fausse. C'est un <b>sophisme</b> : il a l'air logique, mais il est absurde. Voltaire fait parler le bel esprit pour que le lecteur le juge.</li>
+    <li><b>Les valeurs de la mère.</b> <i>« Je veux que mon fils soit un homme d'esprit, qu'il réussisse dans le monde »</i> : le but de l'éducation est social, non intellectuel. L'hypothèse <i>« s'il savait le latin, il serait perdu »</i> est une <b>hyperbole</b> absurde.</li>
+    <li><b>Trois questions rhétoriques.</b> <i>« Joue-t-on, s'il vous plaît, la comédie et l'opéra en latin ? Plaide-t-on en latin quand on a un procès ? Fait-on l'amour en latin ? »</i> : la construction répétée (verbe + <i>on</i> + <i>en latin</i>) donne de la force à l'argument, mais les domaines cités (le spectacle, les procès, la galanterie) dessinent le portrait d'une femme du monde : le savoir ne vaut que s'il sert au plaisir et aux affaires. Au XVIII<sup>e</sup> siècle, <i>faire l'amour</i> signifie <i>faire la cour</i>.</li>
+    <li><b>Une capitulation.</b> <i>« Monsieur, ébloui de ces raisons, passa condamnation »</i> : le participe <i>ébloui</i> montre que le père est impressionné, non convaincu ; l'expression juridique <i>passer condamnation</i> fait du débat un procès, perdu d'avance. La liste <i>« Cicéron, Horace, et Virgile »</i>, les plus grands auteurs latins, rend la perte sensible au lecteur.</li>
+  </ul>
+
+  <h4>Troisième mouvement (§ 8–10) : des savoirs « inutiles » pour un riche</h4>
+  <ul>
+    <li><b>Une voix sans guillemets.</b> <i>« Mais qu'apprendra-t-il donc ? car encore faut-il qu'il sache quelque chose »</i> : ces questions, au <b>discours indirect libre</b>, font entendre l'inquiétude du père. Elles traduisent aussi le bon sens du lecteur.</li>
+    <li><b>L'argent remplace le savoir.</b> <i>« Quand monsieur le marquis ira dans ses terres, les postillons ne sauront-ils pas les chemins ? »</i> : pour le gouverneur, un riche n'a pas besoin de savoir, puisqu'il paie ceux qui savent. Le titre <i>monsieur le marquis</i>, répété, flatte la famille et rappelle que ce marquis est très récent.</li>
+    <li><b>Le mépris de la science.</b> <i>« Quelle pitié ! »</i> : l'exclamation rejette l'astronomie avant tout argument. La question <i>« se conduit-on par les astres dans ce monde ? »</i> joue sur le mot <i>monde</i> : l'univers des savants, et le « monde » des salons, le seul qui compte pour le gouverneur.</li>
+    <li><b>Une énumération qui se moque d'elle-même.</b> L'almanach donne <i>« l'âge de la lune, et celui de toutes les princesses de l'Europe »</i> : le <b>zeugma</b> (le même mot <i>âge</i> relie un fait astronomique et un potin mondain) met sur le même plan la science et le bavardage. La chute de la phrase révèle ce qui intéresse vraiment ces gens.</li>
+  </ul>
+
+  <h4>Conclusion</h4>
+  <p>Voltaire ne critique jamais directement : il laisse parler des personnages sûrs d'eux, dont les arguments se détruisent d'eux-mêmes. Le gouverneur et le bel esprit sont des <b>faux savants</b> ; les parents, des <b>parvenus</b> éblouis par les manières du monde. L'éducation de Jeannot sera une éducation de l'apparence, et elle prépare sa chute. Pour Voltaire, ami des sciences et de Newton, le savoir utile est au contraire une valeur essentielle. <b>Ouverture :</b> Molière se moquait déjà, dans <i>Le Bourgeois gentilhomme</i> (1670), d'un riche bourgeois qui prend des leçons pour devenir noble ; Voltaire renverse la situation : ici, on refuse d'apprendre.</p>
+
+  <h3>Explication 2 — Le dénouement : le retour de Colin (§ 31 à 33)</h3>
+  <p class="small">Travail en groupes : préparez cette explication à l'aide des pistes ci-dessous, puis comparez avec le corrigé en annexe.</p>
+
+  <h4>Introduction</h4>
+  <p>Ruiné, abandonné par sa fiancée, son gouverneur, son confesseur et tous ses amis, Jeannot a appris en une journée ce qu'est le monde. C'est alors que reparaît Colin, l'ami d'enfance qu'il avait méprisé. La dernière partie du conte, très courte, réunit la <b>scène de reconnaissance</b>, le discours de Colin et la <b>morale</b>.</p>
+  <p><b>Problématique :</b> <i>Comment ce dénouement oppose-t-il les vraies valeurs aux fausses, et transforme-t-il l'histoire de Jeannot en leçon ?</i></p>
+  <p><b>Mouvements :</b> 1) § 31 : la rencontre ; 2) § 32 : le discours de Colin ; 3) § 33 : la leçon et le retour à l'ordre.</p>
+
+  <h4>Pistes d'analyse</h4>
+  <table>
+    <tr><th style="width:22%">Mouvement</th><th style="width:38%">Citations à observer</th><th>Questions à se poser</th></tr>
+    <tr><td><b>1. La rencontre</b></td><td><i>« une chaise roulante, à l'antique, espèce de tombereau couvert »</i> ; <i>« un visage rond et frais qui respirait la douceur et la gaieté »</i> ; <i>« La voiture n'allait pas comme le char d'un petit-maître »</i> ; <i>« la honte et les pleurs couvrirent son visage »</i> ; <i>« tu as beau être grand seigneur, je t'aimerai toujours »</i></td><td>Comparez cette voiture avec le départ de Jeannot au § 3. Comment le portrait de Colin s'oppose-t-il au monde des salons ? Pourquoi Colin appelle-t-il son ami « Jeannot » ? Quel temps verbal domine au moment de la reconnaissance ?</td></tr>
+    <tr><td><b>2. Le discours de Colin</b></td><td><i>« je suis à la tête d'une bonne manufacture de fer étamé et de cuivre »</i> ; <i>« nous travaillons beaucoup ; Dieu nous bénit ; nous n'avons point changé d'état ; nous sommes heureux »</i> ; <i>« toutes les grandeurs de ce monde ne valent pas un bon ami »</i> ; <i>« je t'apprendrai le métier »</i></td><td>Quel est le rythme des phrases ? Quelles valeurs Colin défend-il ? Qui, enfin, va donner une éducation à Jeannot ? Comparez la religion de Colin avec celle du théatin.</td></tr>
+    <tr><td><b>3. La leçon</b></td><td><i>« partagé entre la douleur et la joie, la tendresse et la honte »</i> ; <i>« Quelle instruction ! »</i> ; <i>« le germe du bon naturel, que le monde n'avait pas encore étouffé »</i> ; <i>« Et Jeannot le père, et Jeannotte la mère, et Jeannot le fils, virent que le bonheur n'est pas dans la vanité. »</i></td><td>Quelles figures expriment le trouble de Jeannot ? Quel sens prend le mot « instruction » après la partie II ? Quel est l'effet de la répétition de « et » et du présent « n'est » dans la dernière phrase ? Ce dénouement est-il vraisemblable ?</td></tr>
+  </table>
+
+  <h3>Axes de lecture transversaux</h3>
+  <p><b>À vous :</b> mesurez la longueur de chaque partie (en nombre de paragraphes) : que montre cette disproportion ? Après avoir lu l'axe 2, trouvez dans une autre partie du conte un exemple de chaque procédé de l'ironie.</p>
+
+  <h4>1. Une structure en miroir</h4>
+  <p>Le conte est construit sur une <b>boucle</b> : il part d'Issoire et y revient. Entre les deux, une ascension et une chute. Le <b>rythme</b> est très inégal : la fortune du père tient en un paragraphe (§ 4), la conversation sur l'éducation en dix-sept (§ 6–22), la carrière mondaine de Jeannot en deux (§ 23–24), sa ruine en une journée (§ 26–30). Voltaire s'attarde sur ce qu'il veut critiquer et accélère le reste. Les deux héros forment un <b>couple antithétique</b> : l'un monte et tombe, l'autre progresse sans changer de place.</p>
+  <div class="timeline avoid">
+    <div><b>I</b>L'enrichissement<br>§ 1–5</div>
+    <div><b>II</b>L'éducation<br>§ 6–22</div>
+    <div><b>III</b>Grandeur et chute<br>§ 23–30</div>
+    <div><b>IV</b>Le retour<br>§ 31–33</div>
+  </div>
+
+  <h4>2. L'ironie voltairienne</h4>
+  <p>L'ironie consiste à dire une chose pour en faire comprendre une autre. Voltaire l'emploie partout :</p>
+  <ul>
+    <li><b>l'antiphrase</b> : Issoire, <i>« ville fameuse dans tout l'univers par son collège et par ses chaudrons »</i> (§ 1) ; l'entrepreneur, <i>« homme d'un grand talent »</i>, qui a <i>« tué plus de soldats en un an que le canon n'en fait périr en dix »</i> (§ 4) ;</li>
+    <li><b>la fausse naïveté</b> du narrateur : <i>« Vous demandez comment on fait ces grandes fortunes ? C'est parce qu'on est heureux. »</i> (§ 4) ;</li>
+    <li><b>la chute de phrase</b>, qui détruit ce qui précède : <i>« ils furent entièrement de son avis »</i> (§ 16), <i>« il fut décidé que monsieur le marquis apprendrait à danser »</i> (§ 22) ;</li>
+    <li><b>la litote</b> : le père de Colin <i>« ne se trouvait pas puissamment riche au bout de l'année »</i> (§ 1) ;</li>
+    <li><b>le discours des personnages</b>, rapporté sans commentaire, qui suffit à les juger (le bel esprit, le théatin).</li>
+  </ul>
+
+  <h4>3. La satire des parvenus et de l'argent</h4>
+  <p>La fortune des Jeannot ne doit rien au travail : elle vient du hasard, de la séduction et de profits sur la vie des soldats (§ 4). Avec l'argent, le père achète un nom (<i>La Jeannotière</i>), un titre, un mode de vie. Mais cette noblesse est fragile : il suffit d'un matin pour que tout soit saisi (§ 26). Voltaire n'attaque pas la richesse en elle-même (Colin est riche lui aussi), mais la richesse <b>sans travail</b> et le désir de paraître ce qu'on n'est pas. Le § 1 rappelle aussi, en passant, le poids des <b>impôts</b> sur les paysans : la liste interminable des taxes est une critique sociale.</p>
+
+  <h4>4. La satire de l'éducation et des faux savants</h4>
+  <p>Le gouverneur et le bel esprit refusent tour à tour le latin, la géographie, l'astronomie, l'histoire, la géométrie et le blason. Leurs arguments ont l'apparence de la raison, mais ce sont des <b>sophismes</b>. Leur idéal se résume en une phrase : <i>« les gens de qualité (j'entends ceux qui sont très-riches) savent tout sans avoir rien appris »</i> (§ 17). Le résultat est un jeune homme qui sait danser et chanter, qui a <i>« l'art de parler sans s'entendre »</i> (§ 24). Le vrai maître sera Colin : <i>« je t'apprendrai le métier »</i>.</p>
+
+  <h4>5. La satire de la religion mondaine</h4>
+  <p>Le théatin, confesseur des femmes riches, accueille Jeannot avec empressement (<i>« où est votre carrosse ? »</i>), puis le congédie dès qu'il apprend la ruine. Il transforme la misère en bénédiction (<i>« Tant mieux, elle est sûre de son salut »</i>) pour ne pas avoir à aider. Voltaire, qui combat l'Église de son temps, dénonce ici l'<b>hypocrisie</b> d'un clergé attaché aux puissants. La foi simple de Colin (<i>« Dieu nous bénit »</i>) s'accompagne au contraire d'actes de charité.</p>
+
+  <h4>6. Des personnages-types</h4>
+  <ul>
+    <li><b>Jeannot</b> : le jeune homme vaniteux, mais pas mauvais ; il garde <i>« le germe du bon naturel »</i>. Son nom noble, <i>La Jeannotière</i>, est ridicule : on y entend encore le petit Jeannot.</li>
+    <li><b>Colin</b> : le sage simple, fidèle, travailleur et généreux. Il ne change pas : <i>« Colin, toujours tendre »</i> (§ 5), <i>« je t'aimerai toujours »</i> (§ 31).</li>
+    <li><b>Les parents</b> : des parvenus naïfs, <i>« ébloui »</i> (§ 8), <i>« éblouis »</i> (§ 25) par tout ce qui brille.</li>
+    <li><b>Les gens du monde</b> (gouverneur, bel esprit, veuve, théatin) : intéressés, ils disparaissent avec l'argent.</li>
+  </ul>
+
+  <h4>7. Un conte moral et philosophique</h4>
+  <p>La morale est dite à la fin : <i>« le bonheur n'est pas dans la vanité »</i>. Elle rapproche le texte du <b>conte moral</b>, genre à la mode. Mais le conte est aussi <b>philosophique</b> : il défend des idées des Lumières, l'utilité du travail, du commerce et de l'industrie (la manufacture de Colin), l'amitié, la critique des privilèges et des préjugés. Le dénouement rappelle celui de <i>Candide</i> (1759), qui se termine par <i>« il faut cultiver notre jardin »</i> : chez Colin aussi, on vivra <i>« gaiement dans le coin de terre où nous sommes nés »</i>.</p>
+
+  <div class="box gold">
+    <div class="box-title">Sujets de commentaire ou de dissertation <span class="tag c1">C1</span></div>
+    <ol style="margin-bottom:0">
+      <li><b>Commentaire</b> : commentez les § 26 à 30 (de « Il était, un matin, aux genoux de la charmante épouse… » à « … dans tout le reste de sa vie. ») en étudiant la rapidité de la chute et la satire des gens du monde.</li>
+      <li><b>Dissertation</b> : « Le conte philosophique instruit en amusant. » Discutez cette affirmation en vous appuyant sur « Jeannot et Colin » et sur d'autres récits que vous connaissez.</li>
+      <li><b>Question de réflexion</b> : Colin est-il un personnage trop parfait pour être crédible ? Que gagne et que perd le conte à cette simplicité ?</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 5. PRODUCTION ÉCRITE ============ -->
+<section class="chapter">
+  <h2><span class="num">5</span>Production écrite</h2>
+  <p>Choisissez <b>un</b> des trois sujets.</p>
+
+  <div class="box">
+    <div class="box-title">Sujet 1 — La lettre de Colin (lettre) <span class="tag">B2</span></div>
+    <p>Au § 5, Colin écrit <i>« une lettre de compliments à son ancien camarade »</i>, mais le texte ne la donne pas. Rédigez cette lettre. Colin félicite Jeannot, lui rappelle des souvenirs d'école, lui donne des nouvelles du pays et exprime son amitié, mais aussi, discrètement, sa tristesse. Respectez la forme de la lettre (lieu et date, formule d'appel, formule finale) et employez au moins trois verbes au subjonctif.</p>
+    <p class="small"><b>Longueur :</b> 300 à 400 mots.</p>
+  </div>
+
+  <div class="box">
+    <div class="box-title">Sujet 2 — Un conte à la manière de Voltaire (récit) <span class="tag">B2</span><span class="tag c1">C1</span></div>
+    <p>Écrivez un court conte qui se passe aujourd'hui : deux amis d'enfance sont séparés quand l'un d'eux devient soudain riche et célèbre (influenceur, gagnant du loto, start-up…). Imitez l'ironie de Voltaire : un narrateur faussement naïf, des personnages-types, au moins une antiphrase et une phrase qui se termine par une chute. Votre conte doit se terminer par une morale.</p>
+    <p class="small"><b>Longueur :</b> 300 à 400 mots.</p>
+  </div>
+
+  <div class="box">
+    <div class="box-title">Sujet 3 — Essai argumentatif <span class="tag c1">C1</span></div>
+    <p>Le bel esprit affirme qu'un jeune homme qui sait plaire « saura tout » (§ 12). Aujourd'hui, l'école doit-elle transmettre des savoirs qui semblent « inutiles » (langues anciennes, histoire, mathématiques abstraites), ou préparer d'abord à réussir dans la société ? Vous rédigerez un essai structuré (introduction avec problématique, deux ou trois parties argumentées avec exemples, conclusion), en vous appuyant sur le conte et sur des exemples actuels.</p>
+    <p class="small"><b>Longueur :</b> 450 à 600 mots. Utilisez au moins six connecteurs logiques différents (<i>certes, cependant, en effet, par conséquent, d'ailleurs, ainsi, en outre, néanmoins…</i>).</p>
+  </div>
+
+  <h3>Boîte à outils</h3>
+  <div class="grid2">
+    <div class="box grey">
+      <div class="box-title">Pour raconter et écrire une lettre</div>
+      <p>Dès ce moment · quelque temps après · bientôt · aussitôt · enfin · un matin · à ce nom</p>
+      <p>Lettre : Mon cher ami, · Je voulais te dire combien… · J'espère que tu… · Je t'embrasse de tout cœur · Ton ami fidèle</p>
+    </div>
+    <div class="box grey">
+      <div class="box-title">Pour argumenter</div>
+      <p>Il est indéniable que… · Force est de constater que… · Certes…, mais… · Il convient de nuancer… · Loin de… · Non seulement…, mais encore… · En définitive…</p>
+      <p>Exprimer son opinion : À mon sens · Il me semble que + indicatif · Je doute que + subjonctif · Il est essentiel que + subjonctif</p>
+    </div>
+  </div>
+
+  <h3>Grille d'évaluation (sur 25 points, inspirée du DELF B2 / DALF C1)</h3>
+  <table>
+    <tr><th style="width:40%">Critère</th><th style="width:10%">Points</th><th>Ce qui est attendu</th></tr>
+    <tr><td>Respect de la consigne</td><td>/ 2</td><td>Type de texte, situation, longueur.</td></tr>
+    <tr><td>Correction sociolinguistique</td><td>/ 2</td><td>Registre adapté (lettre amicale, conte, essai).</td></tr>
+    <tr><td>Capacité à raconter / argumenter</td><td>/ 5</td><td>Récit vivant et cohérent avec le conte, ironie maîtrisée ; ou thèse claire, arguments illustrés.</td></tr>
+    <tr><td>Cohérence et cohésion</td><td>/ 4</td><td>Organisation, paragraphes, connecteurs, progression.</td></tr>
+    <tr><td>Étendue et maîtrise du vocabulaire</td><td>/ 4</td><td>Réemploi du lexique étudié, précision, variété.</td></tr>
+    <tr><td>Morphosyntaxe</td><td>/ 6</td><td>Temps du récit, subjonctif, discours rapporté, négation, accords.</td></tr>
+    <tr><td>Orthographe et ponctuation</td><td>/ 2</td><td>Ponctuation du dialogue, accents, accords du participe.</td></tr>
+  </table>
+</section>
+
+<!-- ============ 6. PRODUCTION ORALE ============ -->
+<section class="chapter">
+  <h2><span class="num">6</span>Production orale</h2>
+
+  <h3>Activité 1 — Lecture expressive (à trois, 5 min de préparation)</h3>
+  <p>Lisez à voix haute le dialogue du blason (§ 19 à 22) : la marquise, le bel esprit et le narrateur. Comment faire entendre la vanité de la marquise (<i>« monsieur mon fils », « comme dit monsieur mon mari »</i>), son effort de mémoire (<i>« par un B »</i>), le soulagement de l'invité (<i>« Ah ! j'entends, madame »</i>) ? Comment lire la dernière phrase du narrateur pour faire sentir la chute comique ?</p>
+
+  <h3>Activité 2 — Jeu de rôle (par deux ou trois, 10 min de préparation)</h3>
+  <div class="box">
+    <p><b>Situation A — Le conseil d'éducation, aujourd'hui.</b> Des parents très riches reçoivent un « coach en réussite » pour décider de l'éducation de leur fils. L'un veut qu'il apprenne le latin et les mathématiques, l'autre veut qu'il apprenne à « réussir ». Jouez la scène avec humour.</p>
+    <p><b>Situation B — Jeannot raconte.</b> Au § 31, Jeannot raconte à Colin <i>« une partie de son histoire »</i>, puis la suite à l'hôtellerie. Jouez cette conversation : Jeannot a honte, Colin le rassure.</p>
+    <p style="margin-bottom:0"><b>Situation C — Chez la veuve.</b> Jeannot revient chez la jeune veuve et lui demande de l'aider. Elle refuse poliment. Employez le conditionnel de politesse et les expressions du refus.</p>
+  </div>
+
+  <h3>Activité 3 — Débat (classe entière, 30 min)</h3>
+  <p><b>Question : « Une éducation utile ou une éducation pour plaire ? »</b></p>
+  <p>Formez trois groupes : <b>les partisans du savoir</b> (l'école doit transmettre des connaissances, même « inutiles »), <b>les partisans de la réussite</b> (l'école doit apprendre à communiquer, à plaire, à réussir), <b>le jury</b> (il pose des questions et rend un verdict argumenté). Chaque groupe prépare trois arguments, avec au moins une référence au conte.</p>
+  <div class="box grey">
+    <div class="box-title">Expressions utiles pour débattre</div>
+    <p style="margin-bottom:0"><b>Prendre la parole :</b> Si je peux me permettre… · J'aimerais ajouter que… <b>Être d'accord :</b> Je partage votre avis · Vous avez tout à fait raison sur ce point. <b>Contester :</b> Je ne suis pas de cet avis · Permettez-moi de nuancer · Cet argument ne tient pas, car… <b>Conclure :</b> Tout bien considéré… · En somme…</p>
+  </div>
+
+  <h3>Activité 4 — Monologue suivi (type DELF B2 / DALF C1)</h3>
+  <p>Après 30 minutes de préparation, présentez un exposé de 5 à 7 minutes sur un des sujets suivants, puis répondez aux questions de l'examinateur.</p>
+  <ol>
+    <li>« Toutes les grandeurs de ce monde ne valent pas un bon ami. » L'amitié résiste-t-elle aux différences sociales ?</li>
+    <li>L'argent rend-il ridicule ceux qui l'ont gagné trop vite ?</li>
+    <li>Faut-il encore apprendre le latin et le grec au XXI<sup>e</sup> siècle ?</li>
+    <li>« Le bonheur n'est pas dans la vanité. » Êtes-vous d'accord ?</li>
+  </ol>
+
+  <h3>Activité 5 — Questions de discussion (petits groupes)</h3>
+  <ul>
+    <li>Jeannot est-il coupable, ou victime de ses parents et de son éducation ?</li>
+    <li>Colin a-t-il raison de pardonner si facilement ? Auriez-vous fait comme lui ?</li>
+    <li>Qui seraient aujourd'hui le gouverneur, le bel esprit et le théatin ?</li>
+    <li>Si vous avez étudié « La Parure » de Maupassant : comparez Jeannot et Mathilde Loisel. Qu'est-ce que le désir de paraître leur coûte ?</li>
+  </ul>
+
+  <h3>Grille d'évaluation de l'oral (sur 25 points)</h3>
+  <table>
+    <tr><th style="width:44%">Critère</th><th style="width:10%">Points</th><th>Ce qui est attendu</th></tr>
+    <tr><td>Présentation du sujet et organisation</td><td>/ 6</td><td>Problématique, plan annoncé, transitions.</td></tr>
+    <tr><td>Argumentation et exemples</td><td>/ 6</td><td>Arguments pertinents, exemples précis, références au texte.</td></tr>
+    <tr><td>Interaction</td><td>/ 4</td><td>Répondre, reformuler, défendre ou nuancer sa position.</td></tr>
+    <tr><td>Lexique et grammaire</td><td>/ 6</td><td>Richesse, précision, correction.</td></tr>
+    <tr><td>Phonétique et fluidité</td><td>/ 3</td><td>Prononciation, intonation, débit.</td></tr>
+  </table>
+</section>
+
+<!-- ============ CORRIGÉS ============ -->
+<section class="chapter corr">
+  <h2>Corrigés et éléments de réponse</h2>
+
+  <h3>1. Compréhension</h3>
+  <h4>A. Compréhension globale</h4>
+  <ol>
+    <li>Jeannot, fils d'un marchand de mulets enrichi, devenu « marquis de La Jeannotière » ; Colin, fils d'un laboureur, son ami d'enfance, fidèle et travailleur ; M. et Mme Jeannot, les parents, nouveaux riches qui imitent la noblesse. Autour d'eux : le gouverneur, le bel esprit, la jeune veuve, le théatin.</li>
+    <li>À Issoire, en Auvergne, puis à Paris, puis de nouveau en Auvergne. Au XVIII<sup>e</sup> siècle, sous l'Ancien Régime : les impôts du § 1 (taille, gabelle, capitation), l'achat d'un marquisat (§ 4), les gouverneurs, carrosses, régiments et charges qu'on achète (§ 6, 22, 24).</li>
+    <li>Un narrateur extérieur, à la 3<sup>e</sup> personne, mais très présent : il se présente comme un témoin sérieux (<i>« Plusieurs personnes dignes de foi ont vu… »</i>, § 1) et s'adresse au lecteur (<i>« Les lecteurs qui aiment à s'instruire doivent savoir… »</i>, <i>« Vous demandez comment on fait ces grandes fortunes ? »</i>, § 4). Ce dialogue avec le lecteur est ironique.</li>
+    <li>Propositions : I. Deux amis séparés par l'argent · II. Le conseil d'éducation · III. Grandeur et chute du marquis · IV. Le retour de Colin.</li>
+    <li>Exemple : Jeannot et Colin sont amis d'enfance à Issoire. Le père de Jeannot s'enrichit, achète un titre de marquis et fait venir son fils à Paris, où Jeannot oublie Colin. On lui donne une éducation mondaine qui ne lui apprend rien. Quand ses parents sont ruinés, tous ses amis l'abandonnent. Colin, devenu un riche fabricant, le retrouve, l'aide et le ramène au pays, où tous comprennent que le bonheur n'est pas dans la vanité.</li>
+  </ol>
+
+  <h4>B. Compréhension détaillée (éléments de réponse)</h4>
+  <ol start="6">
+    <li>Jeannot est le fils d'un marchand de mulets « très-renommé », Colin celui d'un « brave laboureur ». Après avoir payé tous ses impôts, le père de Colin « ne se trouvait pas puissamment riche au bout de l'année » (litote : il est pauvre).</li>
+    <li>Un habit de velours, une veste de soie de Lyon et une lettre adressée à « monsieur de La Jeannotière ». Il prend « un air de supériorité » ; puis il « n'étudia plus, se regarda au miroir, et méprisa tout le monde ».</li>
+    <li>Par la chance et par des moyens douteux. Venus à Paris pour un procès qui les ruinait, les parents rencontrent un riche entrepreneur : des relations galantes entre les deux couples (« Jeannot plut à madame ; la femme de Jeannot plut à monsieur »), une association avec un entrepreneur qui fait mourir les soldats. Ironie : « C'est parce qu'on est heureux », « homme d'un grand talent ».</li>
+    <li>Le nom populaire « Jeannot » reçoit une particule (« de ») et un suffixe de nom de terre (« -ière ») : c'est un faux nom noble, ridicule. Le père a acheté un marquisat (§ 4).</li>
+    <li>Il admire l'habit sans jalousie, mais il est blessé par l'air de supériorité de son ami ; il « sentit son néant, et pleura ». Il écrit une lettre de compliments ; sans réponse, il est « malade de douleur ».</li>
+    <li>Le gouverneur est « un homme du bel air » qui « ne savait rien » ; l'invité, « un auteur qui était célèbre alors par des ouvrages agréables », se révèle un ignorant (« le gracieux ignorant », « l'aimable ignorant »). Aucun des deux n'est compétent.</li>
+    <li>On parlerait mieux sa langue quand on n'en apprend pas d'autres ; la preuve serait que les dames, qui ne savent pas le latin, écrivent mieux que les hommes. C'est un faux raisonnement (généralisation et fausse cause) : un sophisme.</li>
+    <li>Joue-t-on la comédie et l'opéra en latin ? Plaide-t-on en latin ? Fait-on l'amour (la cour) en latin ? Pour elle, seuls comptent les plaisirs, les affaires et la réussite mondaine.</li>
+    <li>Le latin (inutile dans le monde, § 7–8) ; la géographie (les postillons savent les chemins, § 8) ; l'astronomie (l'almanach suffit, § 10) ; l'histoire (les anciennes sont des fables, les modernes un chaos, § 14) ; la géométrie (ses objets n'existent pas, § 15) ; les arts (un seigneur les protège sans les pratiquer, § 17) ; le blason (il n'est plus à la mode et tout le monde a des armoiries, § 22).</li>
+    <li>Ils paient des spécialistes (géomètre, bénédictin, artistes) et apprennent à juger ce qu'ils commandent et paient. La parenthèse « (j'entends ceux qui sont très-riches) » révèle que, pour le gouverneur, la « qualité » se mesure à l'argent.</li>
+    <li>Les parents approuvent sans comprendre : ils sont sots et se laissent impressionner par les mots savants. L'opposition « n'entendaient pas trop… mais… entièrement » crée un effet comique.</li>
+    <li>Elle cherche le nom d'une science dont elle se souvient seulement qu'elle « commence par un B » et « finissait par un on ». La devinette, la répétition et la fausse piste (« la botanique ») font rire : elle veut une science pour son fils sans même en connaître le nom.</li>
+    <li>Le marquis « apprendrait à danser ». Après une longue discussion sur toutes les sciences, on choisit l'activité la plus futile : c'est une chute comique.</li>
+    <li>Il chante « agréablement des vaudevilles ». Il écrit des chansons pleines de fautes de vers et les fait corriger contre « vingt louis d'or par chanson » ; sa réputation est achetée, et un journal le compare aux poètes mondains.</li>
+    <li>C'est un paradoxe ironique : il parle beaucoup sans comprendre ce qu'il dit, et le vocabulaire du progrès (« acquit », « se perfectionna ») est appliqué au vide (« n'être propre à rien »).</li>
+    <li>Elle veut l'argent des Jeannot : « mettre en sûreté les grands biens […] en se les appropriant ». Elle manipule le jeune homme : « se laissa aimer », « le conduisit par degrés », « le subjugua sans peine ». L'expression « voulut bien se résoudre » est ironique.</li>
+    <li>Les huissiers saisissent tout, le père est emprisonné pour dettes, les domestiques s'enfuient en emportant ce qu'ils peuvent. Causes : les « folles dépenses », la vie « en grands seigneurs » (§ 24, 26).</li>
+    <li>La veuve, avec un jeune officier, propose à la mère une place de femme de chambre ; l'officier propose à Jeannot de s'engager comme soldat ; le gouverneur lui conseille de devenir gouverneur ; le bel esprit, d'écrire des romans ; le théatin le congédie. Tous l'abandonnent ou le méprisent.</li>
+    <li>Le théatin, poli tant qu'il croit parler à un riche, devient froid quand il apprend la ruine. Il présente la misère comme une grâce de Dieu pour ne pas avoir à aider, puis part rejoindre « une dame de la cour ». Voltaire critique l'hypocrisie d'un clergé intéressé, au service des puissants, sans charité.</li>
+    <li>Une voiture ancienne et lente, « espèce de tombereau », suivie de quatre charrettes chargées ; un homme « grossièrement vêtu », au « visage rond et frais » plein de « douceur » et de « gaieté » ; une femme « assez grossièrement agréable ». Impression de simplicité, de santé et de prospérité sans luxe.</li>
+    <li>« Eh ! mon Dieu ! […] je crois que c'est là Jeannot. » puis « Tu m'as abandonné […] ; mais tu as beau être grand seigneur, je t'aimerai toujours. » Il est spontané, fidèle, sans rancune.</li>
+    <li>Il dirige une manufacture de fer étamé et de cuivre et a épousé la fille d'un riche négociant ; il travaille beaucoup. Ne pas changer d'état, c'est rester dans sa condition sociale, ne pas chercher à paraître noble.</li>
+    <li>Il comprend que ses amis du « bel air » l'ont trahi et que seul Colin, qu'il a méprisé, l'aide. « Quelle instruction ! » : voilà enfin une vraie leçon, la seule éducation utile qu'il ait reçue.</li>
+    <li>Colin fait sortir le père de prison et s'occupe de la mère ; les parents reprennent leur ancien métier ; Jeannot rentre au pays et épouse une sœur de Colin, qui le rend « très-heureux ».</li>
+    <li>« le bonheur n'est pas dans la vanité ». La phrase est écrite par le narrateur, mais présentée comme une découverte des personnages (« virent que »), au présent de vérité générale.</li>
+    <li>Le conte revient à son point de départ : l'Auvergne natale, le métier des parents, l'amitié de l'école. Les « chaudrons » d'Issoire (§ 1) répondent au « fer étamé » et au « cuivre » de Colin (§ 32). Le voyage en « chaise » de Jeannot (§ 3) s'oppose à la lourde voiture de Colin (§ 31). La boucle est bouclée.</li>
+  </ol>
+
+  <h4>C. Vrai ou faux</h4>
+  <p>1. F (§ 1 : « fils d'un marchand de mulets » ; « un brave laboureur ») · 2. F (§ 3 : « Colin admira l'habit, et ne fut point jaloux ») · 3. F (§ 5 : « Le petit marquis ne lui fit point de réponse ») · 4. F (§ 4 : « C'est parce qu'on est heureux » ; « Jeannot plut à madame ») · 5. F (§ 6 : « qui ne savait rien ») · 6. V (§ 7 : « je n'en sais pas un mot ») · 7. F (§ 22 : « il fut décidé que monsieur le marquis apprendrait à danser ») · 8. F (§ 23 : « il les faisait corriger moyennant vingt louis d'or par chanson ») · 9. V (§ 27 : « j'ai besoin d'une femme de chambre, et je lui donnerai la préférence ») · 10. F (§ 32 : « nous n'avons point changé d'état »).</p>
+
+  <h4>D. Schéma narratif</h4>
+  <p><b>Situation initiale</b> (§ 1–2) : Jeannot et Colin, deux amis, étudient ensemble à Issoire. · <b>Élément perturbateur</b> (§ 3–4) : la fortune du père ; Jeannot devient marquis et part pour Paris. · <b>Péripéties</b> (§ 5–30) : le silence de Jeannot, l'éducation mondaine, les succès, le projet de mariage, la ruine des parents et l'abandon de tous. · <b>Élément de résolution</b> (§ 31–32) : l'arrivée de Colin, qui offre son aide. · <b>Situation finale</b> (§ 33) : retour au pays, mariage avec la sœur de Colin, morale : « le bonheur n'est pas dans la vanité ».</p>
+
+  <h3>2. Vocabulaire</h3>
+  <p><b>Ex. 1.</b> <i>Apparence :</i> habit de velours, miroir, pompe, marquisat, bel air, carrosse, vaudevilles, régiment, beau monde. <i>Travail :</i> laboureur, mulets, chaudrons, manufacture, fer étamé, cuivre, négociant, métier, coin de terre. Le premier monde est celui de Jeannot à Paris ; le second, celui de Colin, et celui des origines (le pays natal).</p>
+  <p><b>Ex. 2.</b> 1-e · 2-g · 3-c · 4-h · 5-d · 6-f · 7-b · 8-a</p>
+  <p><b>Ex. 3.</b> 1. gouverneur · 2. arbitre · 3. bel esprit · 4. créanciers · 5. à point nommé · 6. éperdument · 7. subjuguer · 8. parvenir</p>
+  <p><b>Ex. 4.</b> méprisant / méprisable · ignorer · l'éblouissement · la trahison · ruiner · la consolation · l'abandon · abandonné</p>
+  <p><b>Ex. 5.</b> <i>heureux</i> : qui a de la chance → aujourd'hui : content, satisfait · <i>la fortune</i> : le sort, le hasard → la richesse · <i>faire l'amour</i> : faire la cour → avoir des relations sexuelles · <i>un honnête homme</i> : un homme du monde, poli et cultivé → un homme qui ne vole pas, qui ne ment pas · <i>les gages</i> : le salaire d'un domestique → une garantie, une preuve (<i>un gage d'amitié</i>) · <i>l'état</i> : la condition sociale → la manière d'être (<i>en bon état</i>) ; l'État (avec majuscule) : la nation, le gouvernement.</p>
+  <p><b>Ex. 6.</b> <i>être digne de foi</i> : être fiable, dire la vérité · <i>prendre un air de supériorité</i> : se comporter comme si on valait mieux que les autres · <i>être dans le fil de l'eau</i> : suivre le courant, profiter d'une situation favorable · <i>passer condamnation</i> : reconnaître qu'on a tort, céder · <i>à point nommé</i> : au bon moment · <i>le fort et le faible</i> : les qualités et les défauts, les avantages et les inconvénients · <i>tête à tête</i> : seul à seul · <i>avoir beau</i> + infinitif : faire quelque chose sans résultat (<i>tu as beau être grand seigneur</i> = même si tu es grand seigneur).</p>
+
+  <h3>3. Grammaire</h3>
+  <p><b>Ex. 1.</b> Passé simple : <i>apporta, admira, fut, prit, affligea, étudia, se regarda, méprisa, monta, sentit, pleura, partit</i>. Imparfait : <i>était</i> (sur le point de finir), <i>était</i> (accompagné), <i>c'était</i> (un ordre). Présent : <i>arrive, apporte</i>. L'imparfait installe le décor ; le passé simple enchaîne les actions. Le présent de narration rend l'arrivée du valet soudaine et vivante, comme un coup de théâtre. La suite de trois passés simples (<i>n'étudia plus, se regarda au miroir, et méprisa tout le monde</i>) montre une transformation immédiate et complète, en gradation : arrêt du travail, vanité, mépris.</p>
+  <p><b>Ex. 2.</b> fut · fut · apprit · était · vit · avait · était · respirait · était · allait · eut · fit · tira · retourna · reprirent.</p>
+  <p><b>Ex. 3.</b> § 26 : <i>arrive, court, arrive</i> ; § 27 : <i>retourne, trouve</i> ; § 31 : <i>lève, s'arrête, fait, court</i> (et § 32 : <i>vont</i>). Ce sont les moments décisifs : l'annonce de la ruine, la découverte de la trahison, la reconnaissance. Au passé simple (<i>le marquis leva les yeux, la voiture s'arrêta</i>), la phrase raconte un événement achevé ; au présent, le lecteur assiste à la scène, au moment même où elle se produit.</p>
+  <p><b>Ex. 4.</b> 1. Il demandait ce qu'il faudrait donc apprendre à son fils. 2. Madame dit qu'elle voulait que son fils soit (litt. : fût) un homme d'esprit. 3. Il dit à sa mère de ne pas se désespérer (ou : qu'ils ne devaient pas se désespérer) et que cette jeune veuve l'aimait éperdument. 4. La veuve dit à Jeannot d'aller chez cette pauvre femme et de lui dire qu'elle lui voulait toujours du bien. 5. Colin lui dit de venir dans l'hôtellerie où il logeait lui conter le reste. 6. Colin dit que Jeannot l'avait abandonné, mais que, même s'il était grand seigneur, il l'aimerait toujours.</p>
+  <p><b>Ex. 5.</b> C'est le père (ou les parents) : c'est lui qui avait proposé le latin : il n'est pas d'accord, mais il n'ose plus le dire franchement. Indices : questions, connecteurs de l'oral (<i>Mais, donc, car encore</i>), conditionnel de suggestion (<i>ne pourrait-on pas</i>) ; et le gouverneur répond à ces questions (<i>« À quoi cela lui servira-t-il ? »</i>). Discours direct : « Mais qu'apprendra-t-il donc ? demanda le père. Car encore faut-il qu'il sache quelque chose ; ne pourrait-on pas lui montrer un peu de géographie ? » Le mélange des voix permet au narrateur de faire entendre le bon sens sans le prendre en charge : c'est aussi la question que se pose le lecteur.</p>
+  <p><b>Ex. 6.</b> 1. <i>soit, réussisse</i> : volonté (<i>vouloir que</i>). 2. <i>sache</i> : nécessité (<i>il faut que</i>). 3. <i>soit</i> : conjonction <i>sans que</i>. 4. <i>ait institué</i> (subjonctif passé) : jugement, indifférence (<i>qu'importe que</i>). 5. <i>ait</i> : <i>il suffit que</i>. 6. <i>ait</i> : relative après une négation (<i>il n'y a point de… qui</i>).</p>
+  <p><b>Ex. 7.</b> réussisse · sache · apprenne · ait · revienne · ait abandonné.</p>
+  <p><b>Ex. 8.</b> 1. Monsieur voulait que son fils apprenne le latin. 2. Je pense pourtant que ce ne serait pas mal qu'il sache un peu d'histoire. <i>Apprît</i> (avec accent circonflexe) est un subjonctif imparfait, après <i>voulait que</i> ; <i>apprit</i> (sans accent) est un passé simple de l'indicatif.</p>
+  <p><b>Ex. 9.</b> 1. La géométrie n'est qu'une mauvaise plaisanterie. 2. Le théatin ne dirigeait que les femmes de la première considération. 3. Il ne restait à la mère que le souvenir de sa fortune. 4. Les richesses ne servent qu'à corrompre le cœur. 5. Jeannot n'a appris qu'à danser.</p>
+
+  <h3>4. Explication du dénouement : éléments de réponse</h3>
+  <p><b>Mouvement 1.</b> La voiture de Colin, <i>« à l'antique »</i>, comparée à un <i>« tombereau »</i>, s'oppose à la chaise de poste et à la <i>« pompe »</i> du départ de Jeannot (§ 3) ; mais elle est suivie de <i>« quatre charrettes énormes toutes chargées »</i> : une richesse réelle, sans ostentation. Le portrait de Colin (<i>« visage rond et frais », « la douceur et la gaieté »</i>) dit la santé et la bonté, à l'opposé du <i>« petit-maître »</i>. Colin appelle son ami <i>« Jeannot »</i>, pas « marquis » : il lui rend son vrai nom. La reconnaissance est racontée au présent de narration (<i>lève, s'arrête, ne fait qu'un saut, court</i>) : la scène s'anime. Jeannot pleure de honte, comme Colin pleurait au § 3 : les rôles sont inversés. Colin pardonne d'emblée (<i>« tu as beau être grand seigneur, je t'aimerai toujours »</i>).</p>
+  <p><b>Mouvement 2.</b> Le discours de Colin est fait de phrases courtes, juxtaposées, au présent et au futur : <i>« nous travaillons beaucoup ; Dieu nous bénit ; nous n'avons point changé d'état ; nous sommes heureux »</i>. Ce rythme simple traduit une sagesse sans détour. Les valeurs sont celles des Lumières : travail, industrie, commerce, fidélité à sa condition, amitié (<i>« toutes les grandeurs de ce monde ne valent pas un bon ami »</i>, maxime au présent de vérité générale). Colin devient le vrai maître de Jeannot : <i>« je t'apprendrai le métier »</i>, ce que ni le gouverneur ni le bel esprit n'ont su faire. Sa foi s'accompagne de générosité, à l'inverse du théatin.</p>
+  <p><b>Mouvement 3.</b> Le trouble de Jeannot est rendu par deux antithèses (<i>« la douleur et la joie, la tendresse et la honte »</i>). Son exclamation <i>« Quelle instruction ! »</i> donne enfin un sens au mot qui manquait à la partie II : la vraie éducation vient de l'expérience et de l'amitié. La métaphore du <i>« germe du bon naturel, que le monde n'avait pas encore étouffé »</i> reprend le verbe <i>étouffer</i> employé par le gouverneur (§ 15) et le retourne : c'est le monde, et non le savoir, qui étouffe. Les phrases finales, rapides, rétablissent l'ordre : chacun reprend sa place. La dernière phrase, avec sa <b>polysyndète</b> (<i>et… et… et</i>) et l'écho des noms (<i>Jeannot, Jeannotte, Jeannot</i>), a la simplicité d'une comptine ; le présent de vérité générale (<i>« n'est »</i>) en fait une maxime.</p>
+  <p><b>Conclusion possible.</b> Le dénouement est heureux, mais si rapide et si parfait qu'il ressemble à une fable : Voltaire ne cherche pas la vraisemblance, mais la clarté de la leçon. La morale condamne la vanité et le paraître, et célèbre le travail et l'amitié. Ouverture : la fin de <i>Candide</i> (1759), <i>« il faut cultiver notre jardin »</i>, propose aussi une sagesse modeste, loin des grandeurs du monde.</p>
+</section>
+
+<!-- ============ POUR ALLER PLUS LOIN ============ -->
+<section class="chapter">
+  <h2>Pour aller plus loin</h2>
+
+  <h3>Autres contes de Voltaire à lire</h3>
+  <table>
+    <tr><th style="width:28%">Titre</th><th style="width:12%">Année</th><th>Lien avec « Jeannot et Colin »</th></tr>
+    <tr><td><b>Candide</b></td><td>1759</td><td>Le plus célèbre conte philosophique : un jeune homme naïf découvre le monde et ses malheurs ; la sagesse finale est de « cultiver notre jardin ».</td></tr>
+    <tr><td><b>Zadig</b></td><td>1748</td><td>Un sage confronté à l'injustice et au hasard ; le rôle de la destinée.</td></tr>
+    <tr><td><b>Micromégas</b></td><td>1752</td><td>Deux géants venus de l'espace observent les hommes : une leçon de relativité et d'humilité.</td></tr>
+    <tr><td><b>L'Ingénu</b></td><td>1767</td><td>Un jeune Huron découvre la France : la satire de la société vue par un regard naïf, et une éducation par l'expérience.</td></tr>
+    <tr><td><b>Le Blanc et le Noir</b></td><td>1764</td><td>Un conte oriental publié avec « Jeannot et Colin » dans les <i>Contes de Guillaume Vadé</i>.</td></tr>
+  </table>
+
+  <h3>Œuvres en écho</h3>
+  <ul>
+    <li><b>Molière</b>, <i>Le Bourgeois gentilhomme</i> (1670) : M. Jourdain, riche bourgeois, prend des leçons pour devenir un homme de qualité. Le même ridicule du parvenu.</li>
+    <li><b>Jean-Jacques Rousseau</b>, <i>Émile, ou De l'éducation</i> (1762) : le grand traité d'éducation de l'époque, qui veut protéger le « bon naturel » de l'enfant contre la société.</li>
+    <li><b>Jean de La Fontaine</b>, « Le Savetier et le Financier » (<i>Fables</i>, livre VIII) : l'argent ne fait pas le bonheur.</li>
+    <li><b>Guy de Maupassant</b>, « La Parure » (1884) : un autre récit sur le désir de paraître et son prix.</li>
+  </ul>
+
+  <h3>Ressources</h3>
+  <ul>
+    <li>Texte intégral : Wikisource, <i>Œuvres complètes de Voltaire</i>, éd. Moland, Garnier, 1877, tome 21 : fr.wikisource.org</li>
+    <li>Gallica (BnF) : éditions anciennes des contes de Voltaire et illustrations du XVIII<sup>e</sup> siècle.</li>
+    <li>La Voltaire Foundation (université d'Oxford) publie l'édition savante des œuvres complètes de Voltaire.</li>
+  </ul>
+
+  <div class="box gold" style="margin-top:8mm">
+    <div class="box-title">Le mot de la fin</div>
+    <p style="margin-bottom:0"><i>« Toutes les grandeurs de ce monde ne valent pas un bon ami. »</i> Sous le sourire et l'ironie, Voltaire défend une sagesse simple : le travail, l'amitié, et la fidélité à ce qu'on est.</p>
+  </div>
+</section>
+
+</body>
+</html>
