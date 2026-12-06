@@ -67,8 +67,17 @@ window.QUESTIONS_PAR = {
   24: [99, 102], 25: [105, 105], 26: [99, 99], 27: [107, 107], 28: [110, 114], 29: [117, 127], 30: [129, 129], 31: [128, 129]
 };
 
-/* Calques de lecture */
+/* Calques de lecture (onglet « Le texte »).
+   champ1 / champ2 : libellés des deux champs lexicaux ; luxe / misere : leurs formes à repérer.
+   ps : formes du passé simple ; imparfait et conditionnel sont repérés automatiquement (-ait, -aient),
+   avec les exceptions ci-dessous ; dil : passages au discours indirect libre. */
 window.CALQUES = {
+  titresParties: ["Une femme malheureuse", "L’invitation et la robe", "Le bijou emprunté", "Le bal et la perte", "Le remplacement", "Dix ans de misère", "La révélation"],
+  champ1: "Champ lexical du luxe",
+  champ2: "Champ lexical de la misère",
+  conditionnels: ["coûterait", "dirait", "emprunterait", "faudrait", "laisserait", "aurait", "payerait", "pourrait", "reprendrait", "serait", "trouverait"],
+  pasImparfait: ["fait", "sait", "stupéfait"],
+  pasPlusQueParfait: ["c’était fini", "était au", "était plus jolie", "n’était pas aisé", "n’était point convaincue", "était désolé", "n’avait plus", "était retrouvé"],
   luxe: ["délicatesses", "luxes", "antichambres", "capitonnées", "tentures orientales", "torchères de bronze", "valets", "salons", "soie ancienne", "bibelots inestimables", "dîners fins", "argenteries reluisantes", "tapisseries", "plats exquis", "vaisselles merveilleuses", "galanteries", "truite", "gélinotte", "toilettes", "bijoux", "bracelets", "collier de perles", "pierreries", "rivière de diamants", "satin", "fourrures", "élégance", "trésor", "diamants"],
   misere: ["pauvreté", "misère", "usure des sièges", "laideur des étoffes", "humble ménage", "nappe de trois jours", "pot-au-feu", "modestes vêtements", "nécessiteux", "mansarde", "gros travaux", "odieuses besognes", "vaisselle", "poteries grasses", "casseroles", "linge sale", "torchons", "ordures", "panier au bras", "misérable argent", "mains rouges", "jupes de travers", "Mal peignée", "privations", "dette effroyable", "noire misère"],
   ps: ["se laissa", "fut", "rentra", "dit", "déchira", "tira", "jeta", "déclara", "balbutia", "se tut", "bégaya", "répondit", "reprit", "réfléchit", "s’écria", "poussa", "se rendit", "conta", "alla", "prit", "l’apporta", "l’ouvrit", "vit", "découvrit", "se mit", "l’attacha", "demeura", "demanda", "sauta", "l’embrassa", "s’enfuit", "arriva", "eut", "remarqua", "partit", "le sentit", "voulut", "furent", "trouvèrent", "se mirent", "ramena", "remontèrent", "ôta", "se tourna", "se dressa", "cherchèrent", "se rhabilla", "sortit", "rentra", "attendit", "revint", "écrivit", "déclara", "prirent", "se rendirent", "consulta", "allèrent", "prièrent", "firent", "emprunta", "fit", "compromit", "risqua", "n’ouvrit", "connut", "lava", "savonna", "descendit", "monta", "renvoya", "changea", "loua", "dura", "aperçut", "se sentit", "s’approcha", "lui prit"],

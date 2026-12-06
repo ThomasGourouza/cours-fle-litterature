@@ -88,7 +88,7 @@
     group.append(tools);
   }
 
-  const roman = (n) => [["M", 1000], ["CM", 900], ["D", 500], ["CD", 400], ["C", 100], ["XC", 90], ["L", 50], ["XL", 40], ["X", 10], ["IX", 9], ["V", 5], ["IV", 4], ["I", 1]].reduce((a, [r, v]) => { while (n >= v) { a += r; n -= v; } return a; }, "");
+  const roman = App.roman;
 
   /* ---------- Moteurs d'exercices, pilotés par data/exercices.js ----------
      Chaque type reçoit le bloc de l'exercice (g), sa configuration (c), la clé de sauvegarde, l'onglet et l'item de progression. */

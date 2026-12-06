@@ -56,7 +56,7 @@
 
   App.openSearch = (initial = "") => {
     if (!index) buildIndex();
-    const b = App.openModal("Rechercher", `<input class="search-input" type="search" placeholder="Un mot, une expression, une notion… (ex. : rivière, ironie, passé simple)" aria-label="Rechercher"><div class="small" style="margin-top:6px">Recherche dans le texte, le lexique, toutes les sections et les explications détaillées.</div><div class="results"></div>`);
+    const b = App.openModal("Rechercher", `<input class="search-input" type="search" placeholder="Un mot, une expression, une notion… (ex. : ironie, passé simple)" aria-label="Rechercher"><div class="small" style="margin-top:6px">Recherche dans le texte, le lexique, toutes les sections et les explications détaillées.</div><div class="results"></div>`);
     const inp = App.$("input", b), res = App.$(".results", b);
     const run = () => {
       const q = App.noAccent(App.norm(inp.value.trim()).toLowerCase());

@@ -15,6 +15,7 @@
   App.norm = (s) => s.replace(/[  ]/g, " ").replace(/'/g, "’");
   /** Comparaison souple pour la correction. */
   App.simplify = (s) => App.norm(String(s)).toLowerCase().replace(/[.,;:!?«»"()]/g, " ").replace(/\s+/g, " ").trim();
+  App.roman = (n) => [["M", 1000], ["CM", 900], ["D", 500], ["CD", 400], ["C", 100], ["XC", 90], ["L", 50], ["XL", 40], ["X", 10], ["IX", 9], ["V", 5], ["IV", 4], ["I", 1]].reduce((a, [r, v]) => { while (n >= v) { a += r; n -= v; } return a; }, "");
   App.noAccent = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
   App.icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ""}</svg>`;
   const ICONS = {

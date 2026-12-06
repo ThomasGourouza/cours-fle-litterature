@@ -19,6 +19,7 @@ Sorties :
 """
 import json, re, sys, html, pathlib, subprocess, importlib.util
 
+SRC_TEMPLATE = ""
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 # Titres des sections (commentaires <!-- ==== … ==== -->) → identifiants des onglets du site
@@ -82,6 +83,16 @@ def lire_cours(root):
         sys.exit(f"data/cours.js doit rester du JSON valide (clés entre guillemets, pas de commentaires) : {e}")
 
 
+def remplir(markup, cours):
+    """Remplace les {{CLÉS}} des sources par les valeurs de data/cours.js."""
+    v = {"TITRE": cours["titre"], "TITRE_MAJ": cours["titre"].upper(), "AUTEUR": cours["auteur"],
+         "AUTEUR_COURT": cours["auteur"].split()[-1], "NIVEAU": cours["niveau"], "NIVEAU_PDF": cours["niveau"].replace("–", "/"),
+         "PARUTION": cours["parution"], "SOURCE": cours["source"], "SOURCE_LONGUE": cours["sourceLongue"], "DUREE": cours["duree"]}
+    for k, val in v.items():
+        markup = markup.replace("{{" + k + "}}", val)
+    return markup
+
+
 def split_sections(markup):
     out = {}
     for m in re.finditer(r"<!-- =+ (.+?) =+ -->(.*?)(?=<!-- =+ |\Z)", markup, re.S):
@@ -93,6 +104,7 @@ def split_sections(markup):
 
 
 def dossier_html(src, paras, notes):
+    global SRC_TEMPLATE
     bypar = {}
     for n, (p, w, _) in enumerate(notes, 1):
         bypar.setdefault(p, []).append((w, n))
@@ -109,20 +121,20 @@ def dossier_html(src, paras, notes):
             h = h.replace(wh, f'{wh}<sup class="fn">{n}</sup>', 1)
         out.append(f'<p class="par"><span class="n">{num}</span>{h}</p>')
     nt = "\n".join(f'<p><b>{n}.</b> {txt.split("</b>", 1)[0]}</b>{txt.split("</b>", 1)[1]}</p>' for n, (_, _, txt) in enumerate(notes, 1))
-    t = (src / "template.html").read_text().replace("{{TEXTE}}", "\n".join(out)).replace("{{NOTES}}", nt)
+    t = SRC_TEMPLATE.replace("{{TEXTE}}", "\n".join(out)).replace("{{NOTES}}", nt)
     head, body = t.split("<body>", 1)
     return head + "<body>" + "".join(x if x.startswith("<") else fix(x) for x in re.split(r"(<[^>]+>)", body)), num
 
 
 def livret_html(src, dossier, cours):
-    head = (src / "template.html").read_text().split("<body>")[0]
+    head = SRC_TEMPLATE.split("<body>")[0]
     head = re.sub(r'(@top-right \{ content: )"[^"]*"', lambda m: m.group(1) + f'"Livret du professeur · « {cours["titre"]} » · {cours["niveau"].replace("–", "/")}"', head, count=1)
     head = re.sub(r"<title>.*?</title>", f"<title>{cours['titre']} — Livret du professeur</title>", head, count=1)
     head = head.replace("</style>", LIVRET_CSS, 1)
     m = re.search(r'<section class="chapter texte">.*?</section>', dossier, re.S)
     if not m:
         sys.exit('template.html : <section class="chapter texte"> introuvable (le livret reprend le texte)')
-    body = "".join(f.read_text() for f in sorted(src.glob("teacher_body*.html"))).replace("{{TEXTE}}", m.group(0))
+    body = remplir("".join(f.read_text() for f in sorted(src.glob("teacher_body*.html"))), cours).replace("{{TEXTE}}", m.group(0))
     return head + "<body>\n" + typo(body) + "\n</body>\n</html>\n"
 
 
@@ -143,6 +155,8 @@ def main():
     paras = json.loads((src / "paras.json").read_text())
     notes = json.loads((src / "notes.json").read_text()) if (src / "notes.json").exists() else []
 
+    global SRC_TEMPLATE
+    SRC_TEMPLATE = remplir((src / "template.html").read_text(), cours)
     dossier, n = dossier_html(src, paras, notes)
     (build / "dossier.html").write_text(dossier)
     (build / "livret.html").write_text(livret_html(src, dossier, cours))
@@ -160,8 +174,8 @@ def main():
         spec = importlib.util.spec_from_file_location("site_rewrites", src / "site_rewrites.py")
         mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
         rewrite = mod.apply
-    eleve = split_sections((src / "template.html").read_text().split("<body>", 1)[1])
-    prof = split_sections(rewrite("".join(f.read_text() for f in sorted(src.glob("teacher_body*.html")))))
+    eleve = split_sections(SRC_TEMPLATE.split("<body>", 1)[1])
+    prof = split_sections(rewrite(remplir("".join(f.read_text() for f in sorted(src.glob("teacher_body*.html"))), cours)))
     manque = [k for k in SECTIONS_ELEVE if k not in eleve] + [k for k in SECTIONS_LIVRET if k not in prof]
     if manque:
         sys.exit("Sections manquantes : " + ", ".join(manque))

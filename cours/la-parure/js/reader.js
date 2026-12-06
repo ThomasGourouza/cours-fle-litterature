@@ -39,13 +39,13 @@
     // Calques : champs lexicaux
     const C = window.CALQUES;
     for (let i = 1; i <= T.paras.length; i++) {
-      C.luxe.forEach((f) => findAll(i, f).forEach(([s, e]) => add(i, s, e, "c-luxe")));
-      C.misere.forEach((f) => findAll(i, f).forEach(([s, e]) => add(i, s, e, "c-misere")));
-      C.ps.forEach((f) => findAll(i, f).forEach(([s, e]) => add(i, s, e, "c-ps")));
+      (C.luxe || []).forEach((f) => findAll(i, f).forEach(([s, e]) => add(i, s, e, "c-luxe")));
+      (C.misere || []).forEach((f) => findAll(i, f).forEach(([s, e]) => add(i, s, e, "c-misere")));
+      (C.ps || []).forEach((f) => findAll(i, f).forEach(([s, e]) => add(i, s, e, "c-ps")));
       const txt = NORM[i - 1];
       const L = "a-zàâäçéèêëîïôöùûüœæ";
-      const cond = /^(?:[a-z]’)?(coûterait|dirait|emprunterait|faudrait|laisserait|aurait|payerait|pourrait|reprendrait|serait|trouverait)$/;
-      const skipImp = /^(fait|sait|stupéfait)$/;
+      const cond = new RegExp("^(?:[a-z]’)?(" + (C.conditionnels || ["§"]).join("|") + ")$");
+      const skipImp = new RegExp("^(" + (C.pasImparfait || ["§"]).join("|") + ")$");
       const reImp = new RegExp("(?<![" + L + "])((?:[a-z]’)?[" + L + "]+(?:ait|aient))(?![" + L + "])", "g");
       let m;
       while ((m = reImp.exec(txt))) {
@@ -53,11 +53,11 @@
         add(i, m.index, m.index + w.length, cond.test(w) ? "c-cond" : "c-imp");
       }
       const rePqp = new RegExp("(?<![" + L + "])((?:[a-z]’)?(?:avait|avaient|était|étaient)\\s+(?:pas\\s+|point\\s+|plus\\s+|un peu\\s+|tout\\s+|si\\s+)?[" + L + "]+(?:é|ée|és|ées|i|is|ie|u|ue|us|it|ert|eint|ort))(?![" + L + "])", "g");
-      const skipPqp = /(c’était fini|était au|était plus jolie|n’était pas aisé|n’était point convaincue|était désolé|n’avait plus|était retrouvé)$/;
+      const skipPqp = new RegExp("(" + (C.pasPlusQueParfait || ["§"]).join("|") + ")$");
       while ((m = rePqp.exec(txt))) { if (!skipPqp.test(m[1])) add(i, m.index, m.index + m[1].length, "c-pqp"); }
       if (/^—/.test(T.paras[i - 1])) STATIC[i - 1].dlg = true;
     }
-    C.dil.forEach((d) => findAll(d.par, d.quote).slice(0, 1).forEach(([s, e]) => add(d.par, s, e, "c-dil")));
+    (C.dil || []).forEach((d) => findAll(d.par, d.quote).slice(0, 1).forEach(([s, e]) => add(d.par, s, e, "c-dil")));
   })();
 
   /* Surlignages de l'utilisateur : { par: [{id,s,e,c,note}] } */
@@ -92,8 +92,8 @@
   /* ---------- Vue « Le texte » ---------- */
   App.buildReader = (view) => {
     const layersOn = App.get("layers", {});
-    const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
-    const partTitles = ["Une femme malheureuse", "L’invitation et la robe", "Le bijou emprunté", "Le bal et la perte", "Le remplacement", "Dix ans de misère", "La révélation"];
+    const roman = T.parts.map((p) => App.roman(p.n));
+    const partTitles = T.parts.map((p, k) => (window.CALQUES.titresParties || [])[k] || "");
     let body = "";
     T.parts.forEach((p, k) => {
       body += (k ? `<div class="part-sep">⁂</div>` : "") + `<div class="part-label" id="partie${k + 1}">Partie ${roman[k]} · ${partTitles[k]}</div>`;
@@ -105,8 +105,8 @@
         <aside class="reader-side no-print">
           <div><h4>Parties</h4><div class="parts">${T.parts.map((p, k) => `<button data-part="${k + 1}">${roman[k]}. ${partTitles[k]} <small>§ ${p.paras[0]}–${p.paras[p.paras.length - 1]}</small></button>`).join("")}</div></div>
           <div class="layers"><h4>Calques</h4>
-            ${layer("luxe", "Champ lexical du luxe", "var(--lux)")}
-            ${layer("misere", "Champ lexical de la misère", "var(--mis)")}
+            ${window.CALQUES.champ1 ? layer("luxe", window.CALQUES.champ1, "var(--lux)") : ""}
+            ${window.CALQUES.champ2 ? layer("misere", window.CALQUES.champ2, "var(--mis)") : ""}
             ${layer("temps", "Temps verbaux", "var(--ps)")}
             ${layer("dil", "Discours indirect libre", "var(--blue-soft)")}
             ${layer("dialogue", "Dialogues", "var(--gold-soft)")}
