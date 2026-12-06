@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 outils/construire.py:*)",
+      "Bash(python3 outils/verifier_cours.py:*)",
+      "Bash(python3 outils/recuperer_texte.py:*)",
+      "Bash(python3 outils/nouveau_cours.py:*)",
+      "Bash(python3 outils/synchroniser_moteur.py:*)",
+      "Bash(python3 -m http.server:*)",
+      "Bash(grep:*)",
+      "Read(./**)",
+      "Edit(./cours/**)",
+      "Edit(./modele/**)",
+      "Edit(./docs/**)",
+      "WebSearch",
+      "WebFetch(domain:fr.wikisource.org)",
+      "WebFetch(domain:data.bnf.fr)",
+      "WebFetch(domain:gallica.bnf.fr)"
+    ]
+  }
+}
