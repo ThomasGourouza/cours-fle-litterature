@@ -18,21 +18,27 @@ le *dossier élève* et le *livret du professeur* (dans `pdf/`).
 
 ## Structure
 
+Ce cours fait partie de l'atelier [cours-fle-litterature](../../README.md) : le moteur (`js/`, `css/`) est
+commun à tous les cours, et tout ce qui est propre au texte se trouve dans `data/` et `sources/`.
+
 ```
-index.html          coquille de l'application
-css/style.css       charte graphique des PDF (sépia), responsive, impression
-js/app.js           état, routeur, barre d'outils, panneau, progression
-js/reader.js        lecteur annoté
-js/exercises.js     moteurs d'exercices
-js/tools.js         voix, recherche, « mes notes »
-js/views.js         onglets
-data/*.js           texte, lexique, annotations, contenus élève (eleve.js) et explications du livret (explications.js)
-sources/            sources HTML des PDF et scripts de génération
-pdf/                dossier élève et livret du professeur
+data/cours.js        titre, auteur, sources, PDF, espace de stockage local
+data/exercices.js    clés de correction et réglages des exercices propres au texte
+data/lexique.js      glossaire, notions littéraires
+data/annotations.js  phrases clés analysées, § liés aux questions, calques
+data/texte.js, eleve.js, explications.js   générés (ne pas modifier à la main)
+sources/             paras.json, notes.json, template.html (dossier élève),
+                     teacher_body*.html (livret), site_rewrites.py
+pdf/                 dossier élève et livret du professeur
 ```
 
-`data/texte.js`, `data/eleve.js` et `data/explications.js` sont générés par `python3 sources/build_site.py`
-à partir des sources des PDF ; `sources/site_rewrites.py` reformule les explications du livret pour l'élève
+Régénérer les PDF et les données du site, depuis la racine de l'atelier :
+
+```
+python3 outils/construire.py cours/la-parure
+```
+
+`sources/site_rewrites.py` reformule les explications du livret pour l'élève qui travaille seul
 (le livret PDF reste inchangé).
 
 ## Lancer en local
@@ -40,6 +46,6 @@ pdf/                dossier élève et livret du professeur
 ```
 python3 -m http.server 8000
 ```
-puis ouvrir http://localhost:8000. Le site fonctionne aussi en ouvrant directement `index.html`.
+puis ouvrir http://localhost:8000 (depuis ce dossier). Le site fonctionne aussi en ouvrant directement `index.html`.
 
 Texte : Guy de Maupassant, *Contes du jour et de la nuit*, 1885 (domaine public, Wikisource).
