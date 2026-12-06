@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>{{TITRE}} — Dossier pédagogique</title>
+<style>
+@page { size: A4; margin: 20mm 18mm 20mm 18mm;
+  @bottom-center { content: counter(page); font-family: "Palatino", serif; font-size: 9pt; color: #777; }
+  @top-right { content: "{{AUTEUR_COURT}} · « {{TITRE}} » · {{NIVEAU_PDF}}"; font-family: "Avenir Next", "Helvetica Neue", sans-serif; font-size: 7.5pt; color: #999; letter-spacing: .04em; }
+}
+@page :first { @bottom-center { content: none; } @top-right { content: none; } }
+:root { --accent: #7a1f2b; --accent-soft: #f6eeee; --ink: #1f1d1b; --muted: #6b6560; --rule: #d9d2cb; --gold: #a47c2c; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: "Palatino", "Book Antiqua", "Iowan Old Style", Georgia, serif; font-size: 10.6pt; line-height: 1.5; color: var(--ink); background: #fff; margin: 0; hyphens: auto; }
+h1, h2, h3, h4, .sans { font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif; }
+h2 { font-size: 19pt; color: var(--accent); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 1.5px solid var(--accent); font-weight: 600; letter-spacing: -.01em; }
+h2 .num { color: var(--gold); margin-right: .3em; }
+h3 { font-size: 12.5pt; color: var(--accent); margin: 6mm 0 2mm; font-weight: 600; }
+h4 { font-size: 10.5pt; margin: 4mm 0 1.5mm; font-weight: 600; color: #3a3632; }
+p { margin: 0 0 2.2mm; text-align: justify; }
+.chapter { break-before: page; }
+.avoid { break-inside: avoid; }
+em.cit, .cit { font-style: italic; color: #4a2a2e; }
+.box { border: 1px solid var(--rule); border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 3mm 4mm; margin: 3mm 0 4mm; break-inside: avoid; border-radius: 0 3px 3px 0; }
+.box.gold { border-left-color: var(--gold); background: #faf6ec; }
+.box.grey { border-left-color: #8a847d; background: #f5f4f2; }
+.box-title { font-family: "Avenir Next", "Helvetica Neue", sans-serif; font-weight: 600; font-size: 9pt; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 1.5mm; }
+.box.gold .box-title { color: var(--gold); }
+.box.grey .box-title { color: #5b5650; }
+.box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; }
+li { margin-bottom: 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.6pt; break-inside: auto; }
+th { font-family: "Avenir Next", "Helvetica Neue", sans-serif; font-weight: 600; font-size: 8.6pt; text-align: left; background: var(--accent); color: #fff; padding: 1.6mm 2mm; }
+td { border-bottom: 1px solid var(--rule); padding: 1.4mm 2mm; vertical-align: top; }
+tr { break-inside: avoid; }
+tr:nth-child(even) td { background: #faf8f6; }
+.write { border-bottom: 1px dotted #aaa; display: inline-block; min-width: 30mm; }
+.lines { margin: 1mm 0 3mm; }
+.lines div { border-bottom: 1px dotted #b9b2ab; height: 7mm; }
+.tag { display: inline-block; font-family: "Avenir Next", sans-serif; font-size: 7.5pt; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: .3mm 1.8mm; border-radius: 2mm; background: var(--gold); color: #fff; vertical-align: middle; margin-left: 1.5mm; }
+.tag.c1 { background: var(--accent); }
+.small { font-size: 9pt; color: var(--muted); }
+.cols2 { column-count: 2; column-gap: 8mm; }
+.cols2 > * { break-inside: avoid; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+
+/* Cover */
+.cover { height: 257mm; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+.cover .top { font-family: "Avenir Next", sans-serif; font-size: 9pt; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
+.cover .mid { text-align: left; border-left: 3px solid var(--accent); padding-left: 9mm; }
+.cover .author { font-family: "Avenir Next", sans-serif; font-size: 13pt; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 4mm; }
+.cover h1 { font-family: "Palatino", serif; font-size: 52pt; font-weight: normal; color: var(--accent); margin: 0; line-height: 1; font-style: italic; }
+.cover .date { font-size: 12pt; color: var(--muted); margin-top: 3mm; }
+.cover .subtitle { font-size: 15pt; margin-top: 12mm; line-height: 1.4; }
+.cover .ornament { font-size: 22pt; color: var(--gold); margin: 6mm 0; letter-spacing: .5em; }
+.cover .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; font-size: 9.5pt; border-top: 1px solid var(--rule); padding-top: 5mm; }
+.cover .meta b { display: block; font-family: "Avenir Next", sans-serif; font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 1mm; }
+.toc { margin-top: 4mm; }
+.toc li { list-style: none; display: flex; justify-content: space-between; border-bottom: 1px dotted var(--rule); padding: 1.2mm 0; margin: 0; }
+.toc { padding-left: 0; }
+
+/* Text */
+.texte { font-size: 11pt; line-height: 1.62; }
+.texte h2 { text-align: center; border: none; font-family: "Palatino", serif; font-weight: normal; font-size: 22pt; letter-spacing: .2em; margin-bottom: 1mm; }
+.texte .src { text-align: center; color: var(--muted); font-size: 9pt; margin-bottom: 7mm; }
+.texte p.par { position: relative; text-indent: 6mm; margin: 0 0 1.2mm; }
+.texte p.par .n { position: absolute; left: -12mm; width: 9mm; text-align: right; text-indent: 0; font-family: "Avenir Next", sans-serif; font-size: 7.2pt; color: var(--gold); top: .45em; }
+.texte { padding-left: 10mm; }
+.texte .sep { text-align: center; color: var(--gold); margin: 3mm 0; font-size: 13pt; letter-spacing: .6em; }
+.texte .part { font-family: "Avenir Next", sans-serif; font-size: 7.5pt; letter-spacing: .15em; color: #b0a89f; text-transform: uppercase; text-align: center; margin: -2mm 0 2mm; }
+sup.fn { font-family: "Avenir Next", sans-serif; font-size: 6.5pt; color: var(--accent); font-weight: 600; margin-left: .3mm; }
+.notes { font-size: 8.8pt; line-height: 1.4; column-count: 2; column-gap: 7mm; border-top: 1px solid var(--rule); padding-top: 3mm; margin-top: 6mm; }
+.notes p { text-align: left; margin-bottom: 1.2mm; break-inside: avoid; }
+.notes b { color: var(--accent); }
+
+.qlist > li { margin-bottom: 2.4mm; }
+.corr p, .corr li { font-size: 9.8pt; }
+.corr h4 { color: var(--accent); }
+.schema { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; margin: 3mm 0; }
+.schema div { border: 1px solid var(--rule); border-top: 3px solid var(--accent); padding: 2mm; font-size: 8.8pt; min-height: 30mm; background: #fcfbfa; }
+.schema div b { display: block; font-family: "Avenir Next", sans-serif; font-size: 7.6pt; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-bottom: 1mm; }
+.timeline { display: flex; gap: 0; margin: 3mm 0 4mm; }
+.timeline div { flex: 1; padding: 2mm; font-size: 8.4pt; border-top: 4px solid var(--gold); margin-right: 1mm; background: #faf6ec; }
+.timeline div b { display: block; font-family: "Avenir Next", sans-serif; font-size: 7.5pt; color: var(--accent); }
+</style>
+</head>
+<body>
+<!--
+  GABARIT DU DOSSIER ÉLÈVE.
+  Règles (le site lit ce fichier, voir docs/conventions.md) :
+  - garder tels quels les titres de sections (commentaires « ==== NOM ==== ») ;
+  - garder les classes (qlist, schema, cit, grid2, box gold, timeline…) et la forme des titres
+    (« Exercice N — … », « Explication 1 — … », « Activité N — … », « Axes de lecture… ») ;
+  - remplacer chaque [À RÉDIGER : …] ; outils/verifier_cours.py signale ceux qui restent.
+  Les {{…}} sont remplis depuis data/cours.js. Modèle complet : cours/la-parure/sources/template.html.
+-->
+
+<!-- ============ COUVERTURE ============ -->
+<section class="cover">
+  <div class="top">Dossier pédagogique · Français langue étrangère · Étude de texte</div>
+  <div class="mid">
+    <div class="author">{{AUTEUR}}</div>
+    <h1>{{TITRE}}</h1>
+    <div class="date">{{PARUTION}}</div>
+    <div class="ornament">⁂</div>
+    <div class="subtitle">Texte intégral annoté<br>Compréhension · Vocabulaire · Grammaire<br>Explication de texte · Production écrite et orale<br>Corrigés</div>
+  </div>
+  <div>
+    <div class="meta">
+      <div><b>Niveau</b>{{NIVEAU}} (CECRL)<br>Lycée, université, adultes</div>
+      <div><b>Durée indicative</b>{{DUREE}}</div>
+      <div><b>Source du texte</b>{{SOURCE_LONGUE}}</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SOMMAIRE / OBJECTIFS ============ -->
+<section class="chapter">
+  <h2>Sommaire et objectifs</h2>
+  <!-- 10 entrées, dans cet ordre : le site relie chaque ligne à un onglet. -->
+  <ol class="toc">
+    <li><span>Avant la lecture : l'auteur, l'époque, le genre</span><span>§ 0</span></li>
+    <li><span>Le texte intégral annoté</span><span>Texte</span></li>
+    <li><span>1. Compréhension</span><span>Séance 1</span></li>
+    <li><span>2. Vocabulaire</span><span>Séance 1–2</span></li>
+    <li><span>3. Grammaire</span><span>Séance 2</span></li>
+    <li><span>4. Analyse littéraire et explications de texte</span><span>Séance 3</span></li>
+    <li><span>5. Production écrite</span><span>Séance 4</span></li>
+    <li><span>6. Production orale</span><span>Séance 4</span></li>
+    <li><span>Corrigés et éléments de réponse</span><span>Annexe</span></li>
+    <li><span>Pour aller plus loin</span><span>Annexe</span></li>
+  </ol>
+  <h3>Objectifs</h3>
+  <div class="grid2">
+    <div class="box"><div class="box-title">Objectifs linguistiques</div><ul><li>[À RÉDIGER : objectif]</li></ul></div>
+    <div class="box gold"><div class="box-title">Objectifs littéraires et culturels</div><ul><li>[À RÉDIGER : objectif]</li></ul></div>
+  </div>
+  <h3>Déroulement proposé</h3>
+  <!-- Les mots Compréhension, Grammaire, Explication linéaire, Production orale, production écrite, Glossaire deviennent des liens sur le site. -->
+  <table>
+    <tr><th>Séance</th><th>Contenu</th></tr>
+    <tr><td>1</td><td>[À RÉDIGER : Lecture, Compréhension, Glossaire]</td></tr>
+  </table>
+  <div class="box grey"><div class="box-title">Conventions</div><p>§ renvoie aux paragraphes numérotés du texte. <span class="tag c1">C1</span> signale une question d'approfondissement.</p></div>
+  <div class="box grey"><div class="box-title">Les personnages</div>
+    <table><tr><th>Personnage</th><th>Qui est-ce ?</th></tr><tr><td>[À RÉDIGER]</td><td>[À RÉDIGER]</td></tr></table>
+  </div>
+</section>
+
+<!-- ============ AVANT LA LECTURE ============ -->
+<section class="chapter">
+  <h2><span class="num">0</span>Avant la lecture</h2>
+  <h3>[À RÉDIGER : auteur (dates)]</h3>
+  <p>[À RÉDIGER : biographie utile à la lecture, 1 à 3 paragraphes.]</p>
+  <h3>Le contexte</h3>
+  <p>[À RÉDIGER]</p>
+  <h3>Le genre</h3>
+  <p>[À RÉDIGER]</p>
+  <!-- Chaque <li> de cette liste reçoit une zone de réponse ; le livret répond sous des <h4> « 1. … », « 2. … ». -->
+  <div class="box gold">
+    <div class="box-title">Activité d'anticipation (oral, 15 min)</div>
+    <ol>
+      <li>[À RÉDIGER : question d'anticipation]</li>
+      <li>[À RÉDIGER : question d'anticipation]</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ TEXTE ============ -->
+<section class="chapter texte">
+  <h2>{{TITRE_MAJ}}</h2>
+  <div class="src">{{AUTEUR}} · {{SOURCE}} · texte intégral</div>
+  {{TEXTE}}
+  <div class="notes">
+    {{NOTES}}
+  </div>
+</section>
+
+<!-- ============ 1. COMPRÉHENSION ============ -->
+<section class="chapter">
+  <h2><span class="num">1</span>Compréhension</h2>
+  <h3>A. Compréhension globale</h3>
+  <!-- Questions numérotées en continu sur tout le chapitre : chaque ol.qlist porte start="N". -->
+  <ol class="qlist">
+    <li>[À RÉDIGER : question 1]</li>
+    <li>[À RÉDIGER : question 2]</li>
+    <!-- La question déclarée dans exercices.js (comprehension.titres) contient un tableau : une ligne par partie, 3e colonne vide. -->
+    <li>Donnez un titre à chaque partie du texte.
+      <table><tr><th>Partie</th><th>§</th><th>Titre</th></tr><tr><td>I</td><td>1–…</td><td></td></tr><tr><td>II</td><td>…</td><td></td></tr></table>
+    </li>
+  </ol>
+  <h3>B. Compréhension détaillée</h3>
+  <h4>Partie I (§ …) : [À RÉDIGER]</h4>
+  <ol class="qlist" start="4">
+    <li>[À RÉDIGER : question 4]</li>
+  </ol>
+  <!-- Tableau dont l'en-tête contient « Affirmation » : clé V/F dans exercices.js (comprehension.vf). -->
+  <h3 class="avoid">C. Vrai ou faux ? Justifiez avec une citation.</h3>
+  <table>
+    <tr><th>Affirmation</th><th>V / F</th><th>Justification (citation, §)</th></tr>
+    <tr><td>[À RÉDIGER : affirmation]</td><td></td><td></td></tr>
+    <tr><td>[À RÉDIGER : affirmation]</td><td></td><td></td></tr>
+  </table>
+  <h3 class="avoid">D. Le schéma narratif</h3>
+  <p>Complétez le schéma en indiquant les paragraphes et un résumé d'une ligne pour chaque étape.</p>
+  <div class="schema avoid">
+    <div><b>Situation initiale</b>§ …… <br><br></div>
+    <div><b>Élément perturbateur</b>§ …… <br><br></div>
+    <div><b>Péripéties</b>§ …… <br><br></div>
+    <div><b>Élément de résolution</b>§ …… <br><br></div>
+    <div><b>Situation finale</b>§ …… <br><br></div>
+  </div>
+</section>
+
+<!-- ============ 2. VOCABULAIRE ============ -->
+<section class="chapter">
+  <h2><span class="num">2</span>Vocabulaire</h2>
+  <!-- Le premier tableau est remplacé sur le site par le glossaire interactif (data/lexique.js). -->
+  <h3>A. Glossaire du texte</h3>
+  <table>
+    <tr><th>Mot ou expression</th><th>§</th><th>Sens dans le texte</th></tr>
+    <tr><td>[À RÉDIGER]</td><td>1</td><td>[À RÉDIGER]</td></tr>
+  </table>
+  <h3>B. Exercices</h3>
+  <!-- Type « classement » : mots séparés par « · » dans p.cit ; le tableau sert à la version papier. -->
+  <h4>Exercice 1 — [À RÉDIGER : deux champs lexicaux]</h4>
+  <p>Classez ces mots du texte dans le tableau.</p>
+  <p class="cit">[À RÉDIGER : mot A] · [À RÉDIGER : mot B]</p>
+  <table><tr><th>Champ 1</th><th>Champ 2</th></tr><tr><td><br><br></td><td></td></tr></table>
+  <!-- Type « association » : deux listes dans .grid2. -->
+  <h4>Exercice 2 — Associez chaque mot à sa définition</h4>
+  <div class="grid2">
+    <ol><li>[À RÉDIGER : mot]</li><li>[À RÉDIGER : mot]</li></ol>
+    <ol type="a"><li>[À RÉDIGER : définition]</li><li>[À RÉDIGER : définition]</li></ol>
+  </div>
+  <!-- Type « trous » avec banque : « … » dans chaque <li>, mots proposés dans p.small « Mots : a · b ». -->
+  <h4>Exercice 3 — Complétez avec un mot du glossaire</h4>
+  <p class="small">Mots : [À RÉDIGER : mot] · [À RÉDIGER : mot]</p>
+  <ol>
+    <li>[À RÉDIGER : phrase avec] …… [suite]</li>
+    <li>[À RÉDIGER : phrase avec] …… [suite]</li>
+  </ol>
+  <!-- Type « tableau » : chaque case contenant « … » devient un champ corrigé. -->
+  <h4>Exercice 4 — Familles de mots</h4>
+  <table><tr><th>Mot du texte</th><th>Mot de la même famille</th></tr><tr><td>[À RÉDIGER]</td><td>…</td></tr></table>
+  <!-- Type « colonnes » : colonnes libres d'un tableau. -->
+  <h4>Exercice 5 — Les registres de langue</h4>
+  <table><tr><th>Mot du texte</th><th>§</th><th>Courant</th><th>Soutenu</th></tr><tr><td>[À RÉDIGER]</td><td></td><td></td><td></td></tr></table>
+  <h4>Exercice 6 — Expressions idiomatiques</h4>
+  <ul class="cols2"><li>[À RÉDIGER : expression]</li></ul>
+</section>
+
+<!-- ============ 3. GRAMMAIRE ============ -->
+<section class="chapter">
+  <h2><span class="num">3</span>Grammaire</h2>
+  <h3>A. Les temps du récit : passé simple et imparfait</h3>
+  <div class="box"><div class="box-title">Rappel</div><p>[À RÉDIGER]</p></div>
+  <!-- Type « temps » : zone de texte + extrait coloré (exercices.js : extrait [premier §, dernier §]). -->
+  <h4>Exercice 1 — Relevé</h4>
+  <p>[À RÉDIGER : consigne de relevé dans un extrait]</p>
+  <!-- Type « conjugaison » : « (infinitif) …… » dans .box.grey. -->
+  <h4>Exercice 2 — Conjuguez les verbes au passé simple ou à l'imparfait</h4>
+  <div class="box grey"><p>[À RÉDIGER : texte] (être) …… [suite] (partir) …… [suite]</p></div>
+  <h4>Exercice 3 — [À RÉDIGER]</h4>
+  <p>[À RÉDIGER : consigne de production libre]</p>
+  <h3>B. [À RÉDIGER : deuxième point de grammaire]</h3>
+  <!-- Type « liste » : une zone de texte sous chaque <li> de la dernière liste. -->
+  <h4>Exercice 4 — [À RÉDIGER]</h4>
+  <ol><li>[À RÉDIGER : item]</li><li>[À RÉDIGER : item]</li></ol>
+</section>
+
+<!-- ============ 4. ANALYSE ============ -->
+<section class="chapter">
+  <h2><span class="num">4</span>Analyse littéraire</h2>
+  <div class="box grey"><div class="box-title">Méthode : l'explication linéaire « à la française »</div><ol><li>[À RÉDIGER]</li></ol></div>
+  <!-- Titres « Explication N — … » ; plage de § déclarée dans exercices.js. Les citations en <i> deviennent cliquables. -->
+  <h3>Explication 1 — [À RÉDIGER] (§ 1 à …)</h3>
+  <h4>Introduction</h4>
+  <p>[À RÉDIGER]</p>
+  <h4>Premier mouvement (§ …) : [À RÉDIGER]</h4>
+  <ul><li><i>« [citation exacte du texte] »</i> : [À RÉDIGER : analyse]</li></ul>
+  <h4>Conclusion</h4>
+  <p>[À RÉDIGER]</p>
+  <h3 class="chapter">Explication 2 — [À RÉDIGER] (§ … à …)</h3>
+  <p class="small">Travail en groupes : préparez cette explication à partir des pistes ci-dessous.</p>
+  <h4>Introduction</h4>
+  <p>[À RÉDIGER]</p>
+  <h4>Pistes d'analyse</h4>
+  <table><tr><th>Passage</th><th>Pistes</th></tr><tr><td>§ …</td><td>[À RÉDIGER]</td></tr></table>
+  <!-- Chaque <h4> devient un panneau dépliable. .timeline : une case par partie (exercices.js : analyse.frise). -->
+  <h3>Axes de lecture transversaux</h3>
+  <h4>1. La structure du récit</h4>
+  <div class="timeline avoid">
+    <div><b>I</b>[À RÉDIGER]<br>§ …</div>
+    <div><b>II</b>[À RÉDIGER]<br>§ …</div>
+  </div>
+  <h4>2. [À RÉDIGER : axe]</h4>
+  <p>[À RÉDIGER]</p>
+  <!-- La dernière .box.gold de l'onglet reçoit une zone de travail et les plans du livret. -->
+  <div class="box gold">
+    <div class="box-title">Sujets de commentaire ou de dissertation</div>
+    <ol><li>[À RÉDIGER : sujet]</li></ol>
+  </div>
+</section>
+
+<!-- ============ 5. PRODUCTION ÉCRITE ============ -->
+<section class="chapter">
+  <h2><span class="num">5</span>Production écrite</h2>
+  <!-- Une .box par sujet, enfant direct de la section (limites de mots dans exercices.js : ecrit.limites). -->
+  <div class="box">
+    <div class="box-title">Sujet 1 — [À RÉDIGER] (récit)</div>
+    <p>[À RÉDIGER : consigne]</p>
+    <p class="small">300 à 400 mots.</p>
+  </div>
+  <div class="box">
+    <div class="box-title">Sujet 2 — Essai argumentatif</div>
+    <p>[À RÉDIGER : consigne]</p>
+    <p class="small">300 à 400 mots.</p>
+  </div>
+  <h3>Boîte à outils</h3>
+  <div class="grid2">
+    <div class="box grey"><div class="box-title">Pour raconter</div><p>[À RÉDIGER]</p></div>
+    <div class="box grey"><div class="box-title">Pour argumenter</div><p>[À RÉDIGER]</p></div>
+  </div>
+  <!-- Dernier tableau de la section : grille d'auto-évaluation (dernière colonne = points). -->
+  <h3>Grille d'évaluation (sur 25 points)</h3>
+  <table>
+    <tr><th>Critère</th><th>Points</th></tr>
+    <tr><td>Respect de la consigne</td><td>/ 5</td></tr>
+    <tr><td>Cohérence et organisation</td><td>/ 5</td></tr>
+    <tr><td>Lexique</td><td>/ 5</td></tr>
+    <tr><td>Morphosyntaxe</td><td>/ 5</td></tr>
+    <tr><td>Rapport au texte (citations, références)</td><td>/ 5</td></tr>
+  </table>
+</section>
+
+<!-- ============ 6. PRODUCTION ORALE ============ -->
+<section class="chapter">
+  <h2><span class="num">6</span>Production orale</h2>
+  <!-- Titres « Activité N — … » ; libellés et zones de notes dans exercices.js (oral). -->
+  <h3>Activité 1 — Lecture expressive (individuel, 5 min)</h3>
+  <p>[À RÉDIGER]</p>
+  <h3>Activité 2 — Jeu de rôle (par deux, 10 min)</h3>
+  <div class="box"><p>[À RÉDIGER : situation]</p></div>
+  <h3>Activité 3 — Débat (classe entière, 30 min)</h3>
+  <p>[À RÉDIGER : question du débat]</p>
+  <h3>Grille d'évaluation de l'oral (sur 25 points)</h3>
+  <table>
+    <tr><th>Critère</th><th>Points</th></tr>
+    <tr><td>Contenu et pertinence</td><td>/ 5</td></tr>
+    <tr><td>Organisation</td><td>/ 5</td></tr>
+    <tr><td>Interaction</td><td>/ 5</td></tr>
+    <tr><td>Lexique et correction</td><td>/ 5</td></tr>
+    <tr><td>Prononciation et fluidité</td><td>/ 5</td></tr>
+  </table>
+</section>
+
+<!-- ============ CORRIGÉS ============ -->
+<section class="chapter corr">
+  <h2>Corrigés et éléments de réponse</h2>
+  <!-- Formes lues par le site : ol (start) pour les questions ; <p><b>Ex. N.</b> …</p> pour les exercices ;
+       H4 « C. … » (vrai/faux) et « D. … » (schéma) sous « 1. Compréhension » ;
+       H3 contenant le mot de « analyse.corrigeRedaction » (exercices.js) pour la rédaction de l'explication 2. -->
+  <h3>1. Compréhension</h3>
+  <h4>A. Compréhension globale</h4>
+  <ol><li>[À RÉDIGER]</li><li>[À RÉDIGER]</li><li>[À RÉDIGER]</li></ol>
+  <h4>B. Compréhension détaillée (éléments de réponse)</h4>
+  <ol start="4"><li>[À RÉDIGER]</li></ol>
+  <h4>C. Vrai ou faux</h4>
+  <p>[À RÉDIGER : 1. F (§ …) · 2. V (§ …)]</p>
+  <h4>D. Schéma narratif</h4>
+  <p>[À RÉDIGER]</p>
+  <h3>2. Vocabulaire</h3>
+  <p><b>Ex. 1.</b> [À RÉDIGER]</p>
+  <p><b>Ex. 2.</b> [À RÉDIGER : 1-b · 2-a]</p>
+  <p><b>Ex. 3.</b> [À RÉDIGER]</p>
+  <p><b>Ex. 4.</b> [À RÉDIGER]</p>
+  <h3>3. Grammaire</h3>
+  <p><b>Ex. 2.</b> [À RÉDIGER]</p>
+  <h3>4. Explication 2 : éléments de réponse</h3>
+  <p>[À RÉDIGER]</p>
+</section>
+
+<!-- ============ POUR ALLER PLUS LOIN ============ -->
+<section class="chapter">
+  <h2>Pour aller plus loin</h2>
+  <h3>Autres œuvres de l'auteur</h3>
+  <ul><li>[À RÉDIGER]</li></ul>
+  <h3>Ressources</h3>
+  <ul><li>[À RÉDIGER]</li></ul>
+</section>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!-- ============ COUVERTURE ============ -->
+<section class="cover">
+  <div class="top">Livret du professeur · Français langue étrangère · Étude de texte</div>
+  <div class="mid">
+    <div class="author">{{AUTEUR}}</div>
+    <h1>{{TITRE}}</h1>
+    <div class="date">{{PARUTION}}</div>
+    <div class="ornament">⁂</div>
+    <div class="teacher-badge">Livret du professeur</div>
+    <div class="subtitle">Corrigés complets et expliqués<br>Conseils de mise en œuvre<br>Explications de texte rédigées<br>Copies modèles · Grilles détaillées</div>
+  </div>
+  <div>
+    <div class="meta">
+      <div><b>Niveau</b>{{NIVEAU}} (CECRL)</div>
+      <div><b>Durée indicative</b>{{DUREE}}</div>
+      <div><b>Source du texte</b>{{SOURCE_LONGUE}}</div>
+    </div>
+  </div>
+</section>
+
+<!--
+  GABARIT DU LIVRET DU PROFESSEUR (fichiers teacher_body*.html, concaténés dans l'ordre).
+  Il suit EXACTEMENT l'ordre et la numérotation du dossier élève.
+  Encadrés : .answer (Réponse, vert), .why (Pourquoi ?, or), .tip (Conseil pédagogique, bleu), .model (copie modèle).
+  Le site reformule certains passages pour l'élève via sources/site_rewrites.py ; les .tip vont dans l'espace enseignant.
+  Modèle complet : cours/la-parure/sources/teacher_body1.html à teacher_body3.html.
+-->
+
+<!-- ============ MODE D'EMPLOI ============ -->
+<section class="chapter">
+  <h2>Mode d'emploi du livret</h2>
+  <p>Ce livret suit <b>exactement</b> l'ordre et la numérotation du dossier élève. Pour chaque question :</p>
+  <div class="answer"><div class="box-title">Réponse</div><p>La réponse attendue, complète, avec les citations et les paragraphes (§) du texte.</p></div>
+  <div class="why"><div class="box-title">Pourquoi ?</div><p>L'explication : où se trouve l'information, quel raisonnement suivre, quelles erreurs sont fréquentes.</p></div>
+  <div class="tip"><div class="box-title">Conseil pédagogique</div><p>Une piste pour conduire l'activité en classe.</p></div>
+  <h3>Correspondance dossier élève ↔ livret</h3>
+  <table><tr><th>Dossier élève</th><th>Livret</th></tr><tr><td>[À RÉDIGER]</td><td>[À RÉDIGER]</td></tr></table>
+  <h3>Différencier B2 et C1</h3>
+  <div class="grid2">
+    <div class="box gold"><div class="box-title">B2</div><p>[À RÉDIGER]</p></div>
+    <div class="box"><div class="box-title">C1</div><p>[À RÉDIGER]</p></div>
+  </div>
+</section>
+
+<!-- ============ 0. AVANT LA LECTURE ============ -->
+<section class="chapter">
+  <h2><span class="num">0</span>Avant la lecture</h2>
+  <p class="q">Activité d'anticipation (oral, 15 min).</p>
+  <!-- Un <h4> « N. … » par question de l'activité d'anticipation du dossier. -->
+  <h4>1. [À RÉDIGER : reprise de la question 1]</h4>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+  <div class="why"><div class="box-title">Pourquoi ?</div><p>[À RÉDIGER]</p></div>
+  <h4>2. [À RÉDIGER : reprise de la question 2]</h4>
+  <div class="answer"><div class="box-title">Pistes de réponse</div><p>[À RÉDIGER]</p></div>
+  <div class="tip"><div class="box-title">Conseil pédagogique</div><p>[À RÉDIGER]</p></div>
+</section>
+
+<!-- ============ TEXTE ============ -->
+{{TEXTE}}
+
+<!-- ============ 1. COMPRÉHENSION ============ -->
+<section class="chapter">
+  <h2><span class="num">1</span>Compréhension</h2>
+  <h3>A. Compréhension globale</h3>
+  <!-- Chaque question : p.q « N. … » puis ses encadrés. -->
+  <p class="q">1. [À RÉDIGER : question 1]</p>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+  <div class="why"><div class="box-title">Pourquoi ?</div><p>[À RÉDIGER]</p></div>
+  <p class="q">2. [À RÉDIGER : question 2]</p>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+  <p class="q">3. Donnez un titre à chaque partie du texte.</p>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+  <h3 class="chapter">B. Compréhension détaillée</h3>
+  <h4>Partie I (§ …)</h4>
+  <p class="q">4. [À RÉDIGER : question 4]</p>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+  <!-- Le tableau : 3e colonne = justification affichée sur le site après vérification. -->
+  <h3>C. Vrai ou faux — corrigé justifié</h3>
+  <table>
+    <tr><th style="width:44%">Affirmation</th><th style="width:7%">V/F</th><th>Justification et explication</th></tr>
+    <tr><td>1. [À RÉDIGER]</td><td><b>F</b></td><td>§ … : <i>« [citation] »</i>.</td></tr>
+    <tr><td>2. [À RÉDIGER]</td><td><b>V</b></td><td>§ … : <i>« [citation] »</i>.</td></tr>
+  </table>
+  <div class="why"><div class="box-title">Pourquoi ?</div><p>Comment bien justifier : citer exactement, donner le §, expliquer le piège.</p></div>
+  <h3>D. Schéma narratif — corrigé</h3>
+  <div class="schema avoid">
+    <div><b>Situation initiale</b>§ … : [À RÉDIGER]</div>
+    <div><b>Élément perturbateur</b>§ … : [À RÉDIGER]</div>
+    <div><b>Péripéties</b>§ … : [À RÉDIGER]</div>
+    <div><b>Élément de résolution</b>§ … : [À RÉDIGER]</div>
+    <div><b>Situation finale</b>§ … : [À RÉDIGER]</div>
+  </div>
+</section>
+
+<!-- ============ 2. VOCABULAIRE ============ -->
+<section class="chapter">
+  <h2><span class="num">2</span>Vocabulaire</h2>
+  <div class="tip"><div class="box-title">Conseil pédagogique</div><p>[À RÉDIGER]</p></div>
+  <!-- Titres « Exercice N — … » identiques au dossier. -->
+  <h4>Exercice 1 — [À RÉDIGER]</h4>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+  <div class="why"><div class="box-title">Pourquoi ?</div><p>[À RÉDIGER]</p></div>
+  <h4>Exercice 2 — Associez chaque mot à sa définition</h4>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+  <h4>Exercice 3 — Complétez avec un mot du glossaire</h4>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+  <h4>Exercice 4 — Familles de mots</h4>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+  <h4>Exercice 5 — Les registres de langue</h4>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+  <h4>Exercice 6 — Expressions idiomatiques</h4>
+  <div class="answer"><div class="box-title">Réponse</div><p>[À RÉDIGER]</p></div>
+</section>
