@@ -1,18 +1,19 @@
 /* ===== Onglets : contenu des deux PDF rendu interactif ===== */
 (function () {
   "use strict";
-  const App = window.App, Ex = App.Ex, E = window.ELEVE, X = window.EXPL, T = window.TEXTE;
+  const App = window.App, Ex = App.Ex, E = window.ELEVE, X = window.EXPL, T = window.TEXTE, O = window.EXOS;
   const $ = App.$, $$ = App.$$;
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, k) => a + k);
 
   App.tabs = [
     { id: "accueil", label: "Accueil", items: ["visit"] },
     { id: "avant", label: "Avant la lecture", items: ["visit", "q1", "q2", "q3", "q4"] },
-    { id: "texte", label: "Le texte", wide: true, items: ["visit", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "calques"] },
-    { id: "comprehension", label: "Compréhension", items: ["visit", ...range(1, 31).map((n) => "q" + n), "titres", "vf", "schema"] },
-    { id: "vocabulaire", label: "Vocabulaire", items: ["visit", "flash", "ex1", "ex2", "ex3", "ex4", "ex5", "ex6"] },
-    { id: "grammaire", label: "Grammaire", items: ["visit", "ex1", "ex2", "ex3", "pqp", "ex4", "ex5", "ex6", "ex7", "ex8", "ex9", "E"] },
-    { id: "analyse", label: "Analyse", wide: true, items: ["visit", "exp1", "exp2", "axes"] },
+    { id: "texte", label: "Le texte", wide: true, items: ["visit", ...T.parts.map((p) => "p" + p.n), "calques"] },
+    { id: "comprehension", label: "Compréhension", items: ["visit", ...range(1, O.comprehension.questions).map((n) => "q" + n),
+      ...(O.comprehension.titres ? ["titres"] : []), ...(O.comprehension.vf ? ["vf"] : []), ...(O.comprehension.schema ? ["schema"] : [])] },
+    { id: "vocabulaire", label: "Vocabulaire", items: ["visit", "flash", ...Object.keys(O.vocabulaire.exercices)] },
+    { id: "grammaire", label: "Grammaire", items: ["visit", ...Object.keys(O.grammaire.exercices)] },
+    { id: "analyse", label: "Analyse", wide: true, items: ["visit", ...O.analyse.explications.map((x) => x.id), "axes"] },
     { id: "ecrit", label: "Production écrite", items: ["visit", "redaction", "grille"] },
     { id: "oral", label: "Production orale", items: ["visit", "timer", "grille"] },
     { id: "corriges", label: "Corrigés", items: ["visit"] },
@@ -47,7 +48,9 @@
   }, (el) => /H[234]/.test(el.tagName));
   const byEx = (html, keyFn) => groups(holder(html), keyFn, (el) => /H[23]/.test(el.tagName));
   const XV = byEx(X.vocabulaire, exKey);
-  const XG = byEx(X.grammaire, (el) => exKey(el) || (el.tagName === "H4" && /plus-que-parfait/.test(el.textContent) ? "pqp" : el.tagName === "H4" && /^E\./.test(el.textContent.trim()) ? "E" : null));
+  const blocKey = (el, tag, champ) => { if (el.tagName !== tag) return null; const b = (O.grammaire.blocs || []).find((b) => new RegExp(b[champ]).test(champ === "livret" ? el.textContent.trim() : el.textContent)); return b ? b.cle : null; };
+  const XG = byEx(X.grammaire, (el) => exKey(el) || blocKey(el, "H4", "livret"));
+  const RED = new RegExp(O.analyse.corrigeRedaction || "^$");
 
   /* Corrigés courts du dossier élève */
   const CORR = { q: {}, voc: {}, gram: {}, den: "" };
@@ -56,7 +59,7 @@
     $$("ol", c).forEach((ol) => { const st = +(ol.getAttribute("start") || 1); $$(":scope > li", ol).forEach((li, k) => CORR.q[st + k] = li.innerHTML); });
     let sec = null, sub = null;
     Array.from(c.children).forEach((el) => {
-      if (el.tagName === "H3") sec = /Vocabulaire/.test(el.textContent) ? "voc" : /Grammaire/.test(el.textContent) ? "gram" : /dénouement/.test(el.textContent) ? "den" : /Compréhension/.test(el.textContent) ? "comp" : null;
+      if (el.tagName === "H3") sec = /Vocabulaire/.test(el.textContent) ? "voc" : /Grammaire/.test(el.textContent) ? "gram" : RED.test(el.textContent) ? "den" : /Compréhension/.test(el.textContent) ? "comp" : null;
       else if (el.tagName === "H4" && sec === "comp") sub = el.textContent.trim()[0];
       else if (el.tagName === "P" && sec === "comp") { if (sub === "C") CORR.vf = el.innerHTML; if (sub === "D") CORR.schema = el.innerHTML; }
       else if (el.tagName === "P" && (sec === "voc" || sec === "gram")) { const m = el.textContent.match(/^\s*(?:Ex\.\s*(\d+)|(E))\./); if (m) CORR[sec][m[1] ? "ex" + m[1] : "E"] = el.innerHTML; }
@@ -85,6 +88,78 @@
     group.append(tools);
   }
 
+  const roman = (n) => [["M", 1000], ["CM", 900], ["D", 500], ["CD", 400], ["C", 100], ["XC", 90], ["L", 50], ["XL", 40], ["X", 10], ["IX", 9], ["V", 5], ["IV", 4], ["I", 1]].reduce((a, [r, v]) => { while (n >= v) { a += r; n -= v; } return a; }, "");
+
+  /* ---------- Moteurs d'exercices, pilotés par data/exercices.js ----------
+     Chaque type reçoit le bloc de l'exercice (g), sa configuration (c), la clé de sauvegarde, l'onglet et l'item de progression. */
+  const TYPES = {
+    /* Mots séparés par « · » dans p.cit, à ranger dans des classes ({ label, mots? }) ; une classe sans « mots » reçoit le reste. */
+    classement(g, c, key, tab, item) {
+      const cit = $("p.cit", g), tbl = $("table", g);
+      const def = c.classes.findIndex((x) => !x.mots);
+      const words = cit.textContent.split("·").map((s) => s.trim()).filter(Boolean).map((t) => { const b = c.classes.findIndex((x) => x.mots && x.mots.includes(App.norm(t))); return { t, bin: b < 0 ? def : b }; });
+      const host = App.el(`<div></div>`); cit.replaceWith(host); if (tbl) tbl.remove();
+      Ex.bins(host, { words, bins: c.classes.map((x) => ({ label: x.label })), key, tab, item });
+    },
+    /* Deux listes (ol) dans .grid2 ; solution[i] = index, à droite, de l'élément i de gauche. */
+    association(g, c, key, tab, item) {
+      const grid = $(".grid2", g); const [ol1, ol2] = $$("ol", grid);
+      const host = App.el(`<div></div>`); grid.replaceWith(host);
+      Ex.matching(host, { left: $$("li", ol1).map((l) => l.textContent), right: $$("li", ol2).map((l) => l.textContent), key, solution: c.solution, tab, item });
+    },
+    /* Phrases (ol > li) avec « … » à compléter ; banque : mots proposés dans p.small « Mots : a · b · c ». */
+    trous(g, c, key, tab, item) {
+      let last = null; const items = [];
+      const bankP = c.banque && $("p.small", g);
+      if (bankP) {
+        const words = bankP.textContent.replace(/^.*?:/, "").split("·").map((s) => s.trim());
+        const bank = App.el(`<div class="bank">${words.map((w) => `<button class="tok">${App.esc(w)}</button>`).join("")}</div>`); bankP.after(bank);
+        bank.onclick = (e) => { const t = e.target.closest(".tok"); if (!t) return; const inp = last || items.find((it) => !it.input.value)?.input; if (inp) { inp.value = t.textContent; inp.dispatchEvent(new Event("input")); inp.focus(); } };
+      }
+      $$("ol > li", g).forEach((li, k) => { li.innerHTML = li.innerHTML.replace(/…+/, `<input aria-label="${c.label || "Mot manquant"}">`); const inp = $("input", li); inp.onfocus = () => last = inp; items.push({ input: inp, accepted: c.reponses[k], note: (c.notes || {})[k] || "" }); });
+      Ex.checkable(g, items, { key, tab, item });
+    },
+    /* Cases « … » d'un tableau, corrigées dans l'ordre de lecture. */
+    tableau(g, c, key, tab, item) {
+      const items = []; let k = 0;
+      $$("td", $("table", g)).forEach((td) => { if (/…/.test(td.textContent)) { td.innerHTML = `<input aria-label="${c.label || "Mot de la même famille"}">`; items.push({ input: $("input", td), accepted: c.reponses[k++] }); } });
+      Ex.checkable(g, items, { key, tab, item });
+    },
+    /* Colonnes libres d'un tableau : { indexColonne: "libellé" }. */
+    colonnes(g, c, key, tab, item) {
+      const saved = App.answers[key] || {};
+      $$("tr", $("table", g)).slice(1).forEach((tr, r) => Object.entries(c.colonnes).forEach(([col, lab]) => { const inp = App.el(`<input class="blank" style="width:100%" aria-label="${lab}">`); inp.value = saved[r + "-" + col] || ""; inp.oninput = () => { saved[r + "-" + col] = inp.value; App.saveAnswer(key, saved); App.done(tab, item); }; tr.children[col].append(inp); }));
+    },
+    texte(g, c, key, tab, item) { g.append(Ex.textarea(key, c.placeholder || "Votre réponse…", tab, item)); },
+    /* Zone de texte + extrait aux temps colorables (extrait : [premier §, dernier §]). */
+    temps(g, c, key, tab, item) {
+      g.append(Ex.textarea(key, c.placeholder || "Votre réponse…", tab, item));
+      const a = c.extrait[0], b = c.extrait[c.extrait.length - 1];
+      const ex = App.el(`<div class="ex"><div class="ex-bar" style="margin-top:0"><label><input type="checkbox"> Colorer les temps dans l’extrait (§ ${a}–${b})</label><span class="small" style="margin-left:auto"><b style="color:var(--ps)">passé simple</b> · <b style="color:var(--imp)">imparfait</b></span></div><div class="extract">${range(a, b).map((i) => App.renderPar(i)).join("")}</div></div>`);
+      $("input", ex).onchange = (e) => $(".extract", ex).classList.toggle("L-temps", e.target.checked);
+      g.append(ex);
+    },
+    /* Texte dans .box.grey avec « (infinitif) … » ; la justification verbe par verbe est le tableau du livret. */
+    conjugaison(g, c, key, tab, item) {
+      const box = $(".box.grey", g);
+      box.innerHTML = box.innerHTML.replace(/\(([^)]+)\)\s*…+/g, (m, verb) => `(<i>${verb}</i>) <input aria-label="${verb}">`);
+      const items = $$("input", box).map((inp, k) => ({ input: inp, accepted: c.reponses[k], note: (c.notes || {})[k] || "" }));
+      const just = rest(XG, item).find((x) => x.querySelector && x.querySelector("table"));
+      const jbox = App.el(`<div class="reveal"></div>`); if (just) jbox.append(Ex.detail([just]));
+      Ex.checkable(g, items, { key, tab, item, after: () => jbox.classList.add("show") });
+      g.append(jbox);
+    },
+    /* Une zone de texte sous chaque élément de la dernière liste du bloc. */
+    liste(g, c, key, tab, item) {
+      const ol = $$("ol", g).pop(); if (!ol) return TYPES.texte(g, c, key, tab, item);
+      $$(":scope > li", ol).forEach((li, j) => li.append(Ex.textarea(`${key}:${j}`, c.placeholder || "Votre réponse…", tab, item)));
+    }
+  };
+  /** Applique à chaque bloc d'exercice (W) le type déclaré dans data/exercices.js ; par défaut, une zone de texte. */
+  function runExercises(W, conf, prefix, tab) {
+    Object.keys(W).forEach((k) => { const c = conf[k] || { type: "texte" }; (TYPES[c.type] || TYPES.texte)(W[k], c, prefix + ":" + k, tab, k); });
+  }
+
   /* ================= ACCUEIL ================= */
   App.views.accueil = (v) => {
     const last = App.get("last", "avant").split("/")[0];
@@ -111,7 +186,7 @@
       <h3 style="margin-top:0">Votre parcours</h3>
       <div class="cards" id="cards"></div>
       <div id="eleve-accueil"></div>`;
-    const desc = { avant: "Biographie, contexte, anticipation", texte: "Texte intégral annoté et cliquable", comprehension: "31 questions, vrai/faux, schéma narratif", vocabulaire: "Glossaire, cartes mémoire, 6 exercices", grammaire: "Temps du récit, discours rapporté, hypothèse", analyse: "Explications linéaires, axes de lecture", ecrit: "3 sujets, éditeur, copies modèles", oral: "Jeux de rôle, débat, monologue, minuteur", corriges: "Tous les corrigés du dossier", plus: "Lectures et ressources" };
+    const desc = O.cartes || {};
     const cards = $("#cards", v);
     App.tabs.filter((t) => t.id !== "accueil" && !t.hidden).forEach((t, k) => {
       const c = App.el(`<button class="card"><div class="k">Étape ${k + 1}</div><div class="t">${App.esc(t.label)}</div><div class="d">${desc[t.id] || ""}</div><div class="pbar"><i style="width:${Math.round(App.tabRatio(t) * 100)}%"></i></div></button>`);
@@ -140,12 +215,13 @@
   App.views.comprehension = (v) => {
     v.innerHTML = E.comprehension;
     v.querySelector("h2").insertAdjacentHTML("afterend", `<div class="box grey"><div class="box-title">Méthode</div><p>Répondez d’abord par écrit, puis cliquez sur « Voir la réponse ». Si votre réponse est différente, cliquez sur « Comprendre la réponse » : l’explication montre où trouver l’information dans le texte et quelles erreurs éviter.</p></div>`);
+    const TQ = O.comprehension.titres && O.comprehension.titres.question;
     $$("ol.qlist", v).forEach((ol) => {
       const st = +(ol.getAttribute("start") || 1);
       $$(":scope > li", ol).forEach((li, k) => {
         const n = st + k; li.id = "q" + n; li.classList.add("qitem");
-        if (n === 4) titres(li);
-        const box = answerTools(li, { key: "comp:q" + n, tab: "comprehension", item: "q" + n, corr: CORR.q[n], detail: rest(XQ, "q" + n), noText: n === 4 });
+        if (n === TQ) titres(li);
+        const box = answerTools(li, { key: "comp:q" + n, tab: "comprehension", item: "q" + n, corr: CORR.q[n], detail: rest(XQ, "q" + n), noText: n === TQ });
         const pr = window.QUESTIONS_PAR[n];
         if (pr && !(pr[0] === 1 && pr[1] === T.paras.length)) {
           const chip = App.el(`<button class="chip">Voir § ${pr[0]}${pr[1] !== pr[0] ? "–" + pr[1] : ""} dans le texte</button>`);
@@ -154,17 +230,19 @@
       });
     });
     // Vrai / faux : justifications après vérification, puis explication du barème
-    const tVF = $$("table", v).find((t) => /Affirmation/.test(t.textContent));
+    const tVF = O.comprehension.vf && $$("table", v).find((t) => /Affirmation/.test(t.textContent));
+    if (tVF) {
     const xvf = XQ.get("vf") || [];
     const tX = xvf.find((x) => x.tagName === "TABLE");
-    const KEY = ["F", "V", "F", "F", "F", "F", "F", "F", "V", "F"];
+    const KEY = O.comprehension.vf;
     const rows = $$("tr", tVF).slice(1).map((tr, k) => ({ tr, answer: KEY[k], justif: tX ? $$("tr", tX)[k + 1].children[2].innerHTML : "" }));
     const wrapVF = App.el(`<div class="ex" id="vf"></div>`); tVF.before(wrapVF); wrapVF.append(tVF);
     Ex.trueFalse(rows, { key: "comp:vf", tab: "comprehension", item: "vf", container: wrapVF });
     const bar = $(".ex-bar", wrapVF); const why = xvf.filter((x) => x.tagName !== "TABLE" && x.tagName !== "H3");
     if (why.length) bar.append(Ex.reveal(null, why, { label: "Comment bien justifier ?" }).wrap);
+    }
     // Schéma narratif
-    const sch = $(".schema", v); sch.id = "schema";
+    const sch = $(".schema", v); if (!sch) return; sch.id = "schema";
     $$(":scope > div", sch).forEach((d, k) => d.append(Ex.textarea("comp:schema" + k, "§ … et résumé", "comprehension", "schema")));
     const wrapS = App.el(`<div class="qtools"></div>`); sch.after(wrapS);
     wrapS.append(Ex.reveal(null, rest(XQ, "schema"), { label: "Voir le schéma corrigé" }).wrap);
@@ -174,7 +252,7 @@
     const saved = App.answers["comp:titres"] || [];
     $$("tr", tbl).slice(1).forEach((tr, k) => {
       const inp = App.el(`<input class="blank" style="width:100%" aria-label="Titre de la partie ${k + 1}">`); inp.value = saved[k] || "";
-      inp.oninput = () => { saved[k] = inp.value; App.saveAnswer("comp:titres", saved); if (saved.filter(Boolean).length >= 7) App.done("comprehension", "titres"); App.done("comprehension", "q4"); };
+      inp.oninput = () => { saved[k] = inp.value; App.saveAnswer("comp:titres", saved); if (saved.filter(Boolean).length >= T.parts.length) App.done("comprehension", "titres"); App.done("comprehension", "q" + O.comprehension.titres.question); };
       tr.children[2].innerHTML = ""; tr.children[2].append(inp);
     });
   }
@@ -210,56 +288,18 @@
     const exs = groups(v, exKey, (el) => /H[23]/.test(el.tagName));
     const W = {}; exs.forEach((nodes, k) => { W[k] = wrap(nodes, "exgroup"); W[k].id = k; });
 
-    { const g = W.ex1; const cit = $("p.cit", g), tbl = $("table", g);
-      const LUXE = ["tentures orientales", "argenteries reluisantes", "fourrures", "bibelots inestimables", "soie ancienne", "torchères de bronze", "truite", "rivière de diamants"];
-      const words = cit.textContent.split("·").map((s) => s.trim()).filter(Boolean).map((t) => ({ t, bin: LUXE.includes(App.norm(t)) ? 0 : 1 }));
-      const host = App.el(`<div></div>`); cit.replaceWith(host); tbl.remove();
-      Ex.bins(host, { words, bins: [{ label: "Le luxe (le rêve)" }, { label: "La pauvreté (la réalité)" }], key: "voc:ex1", tab: "vocabulaire", item: "ex1" }); }
-    { const g = W.ex2; const grid = $(".grid2", g); const [ol1, ol2] = $$("ol", grid);
-      const host = App.el(`<div></div>`); grid.replaceWith(host);
-      Ex.matching(host, { left: $$("li", ol1).map((l) => l.textContent), right: $$("li", ol2).map((l) => l.textContent), key: "voc:ex2", solution: [5, 7, 4, 6, 1, 3, 0, 2], tab: "vocabulaire", item: "ex2" }); }
-    { const g = W.ex3; const ACC = [["dot"], ["juraient", "jurent"], ["usurier"], ["pris son parti"], ["écrin"], ["Grisé"], ["nous retourner"], ["parure"]];
-      const bankP = $("p.small", g); const words = bankP.textContent.replace(/^.*?:/, "").split("·").map((s) => s.trim());
-      const bank = App.el(`<div class="bank">${words.map((w) => `<button class="tok">${App.esc(w)}</button>`).join("")}</div>`); bankP.after(bank);
-      let last = null; const items = [];
-      $$("ol > li", g).forEach((li, k) => { li.innerHTML = li.innerHTML.replace(/…+/, '<input aria-label="Mot manquant">'); const inp = $("input", li); inp.onfocus = () => last = inp; items.push({ input: inp, accepted: ACC[k] }); });
-      bank.onclick = (e) => { const t = e.target.closest(".tok"); if (!t) return; const inp = last || items.find((it) => !it.input.value)?.input; if (inp) { inp.value = t.textContent; inp.dispatchEvent(new Event("input")); inp.focus(); } };
-      Ex.checkable(g, items, { key: "voc:ex3", tab: "vocabulaire", item: "ex3" }); }
-    { const g = W.ex4; const ACC = [["paré", "parée", "paré(e)"], ["ruiner"], ["un emprunt", "emprunt", "l’emprunt", "un emprunteur", "emprunteur"], ["humilier"], ["l’envie", "envie", "une envie"], ["envieux", "enviable", "envié", "envieuse"], ["le désespoir", "désespoir"], ["séduire"]];
-      const items = []; let k = 0;
-      $$("td", $("table", g)).forEach((td) => { if (/…/.test(td.textContent)) { td.innerHTML = '<input aria-label="Mot de la même famille">'; items.push({ input: $("input", td), accepted: ACC[k++] }); } });
-      Ex.checkable(g, items, { key: "voc:ex4", tab: "vocabulaire", item: "ex4" }); }
-    { const g = W.ex5; const saved = App.answers["voc:ex5"] || {};
-      $$("tr", $("table", g)).slice(1).forEach((tr, r) => [2, 3].forEach((c) => { const inp = App.el(`<input class="blank" style="width:100%" aria-label="${c === 2 ? "Courant" : "Soutenu"}">`); inp.value = saved[r + "-" + c] || ""; inp.oninput = () => { saved[r + "-" + c] = inp.value; App.saveAnswer("voc:ex5", saved); App.done("vocabulaire", "ex5"); }; tr.children[c].append(inp); })); }
-    W.ex6.append(Ex.textarea("voc:ex6", "Vos phrases avec les expressions…", "vocabulaire", "ex6"));
+    runExercises(W, O.vocabulaire.exercices, "voc", "vocabulaire");
     Object.keys(W).forEach((k) => exTools(W[k], CORR.voc[k], rest(XV, k)));
   };
 
   /* ================= GRAMMAIRE ================= */
   App.views.grammaire = (v) => {
     v.innerHTML = E.grammaire;
-    const key = (el) => exKey(el) || (el.tagName === "H3" && /^\s*B\./.test(el.textContent) ? "pqp" : el.tagName === "H3" && /^\s*E\./.test(el.textContent) ? "E" : null);
+    const key = (el) => exKey(el) || blocKey(el, "H3", "eleve");
     const gs = groups(v, key, (el) => /H[23]/.test(el.tagName));
     const W = {}; gs.forEach((nodes, k) => { W[k] = wrap(nodes, "exgroup"); W[k].id = k; });
-    { const g = W.ex1; g.append(Ex.textarea("gram:ex1", "Passé simple : … / Imparfait : … / Effet du § 54 : …", "grammaire", "ex1"));
-      const ex = App.el(`<div class="ex"><div class="ex-bar" style="margin-top:0"><label><input type="checkbox"> Colorer les temps dans l’extrait (§ 53–54)</label><span class="small" style="margin-left:auto"><b style="color:var(--ps)">passé simple</b> · <b style="color:var(--imp)">imparfait</b></span></div><div class="extract">${[53, 54].map((i) => App.renderPar(i)).join("")}</div></div>`);
-      $("input", ex).onchange = (e) => $(".extract", ex).classList.toggle("L-temps", e.target.checked);
-      g.append(ex); }
-    { const g = W.ex2; const box = $(".box.grey", g);
-      const ACC = [["écoutait"], ["descendait", "descendit"], ["furent"], ["trouvèrent"], ["se mirent"], ["voyaient"], ["descendaient"], ["trouvèrent"], ["ramena"], ["remontèrent"], ["était"], ["songeait"], ["ôta"], ["s’était enveloppé", "s’était enveloppée"], ["poussa"], ["avait"]];
-      box.innerHTML = box.innerHTML.replace(/\(([^)]+)\)\s*…+/g, (m, verb) => `(<i>${verb}</i>) <input aria-label="${verb}">`);
-      const items = $$("input", box).map((inp, k) => ({ input: inp, accepted: ACC[k], note: k === 1 ? "« descendit » est possible" : k === 13 ? "pas d’accord : COD après le verbe" : "" }));
-      const just = rest(XG, "ex2").find((x) => x.querySelector && x.querySelector("table"));
-      const jbox = App.el(`<div class="reveal"></div>`); if (just) jbox.append(Ex.detail([just]));
-      Ex.checkable(g, items, { key: "gram:ex2", tab: "grammaire", item: "ex2", after: () => jbox.classList.add("show") });
-      g.append(jbox); }
-    { const g = W.ex9; const ACC = [["soit"], ["s’aperçoive", "ne s’aperçoive"], ["remboursions"], ["ait"], ["ait dit", "ait"]];
-      const items = [];
-      $$("ol > li", g).forEach((li, k) => { li.innerHTML = li.innerHTML.replace(/…+/, '<input aria-label="Verbe au subjonctif">'); items.push({ input: $("input", li), accepted: ACC[k], note: k === 4 ? "ne lui ait pas dit" : k === 3 ? "ait changé (subjonctif passé)" : "" }); });
-      Ex.checkable(g, items, { key: "gram:ex9", tab: "grammaire", item: "ex9" }); }
-    ["pqp", "ex4", "ex5", "ex7", "ex8"].forEach((k) => { const g = W[k]; if (!g) return; const ol = $$("ol", g).pop(); $$(":scope > li", ol).forEach((li, j) => li.append(Ex.textarea(`gram:${k}:${j}`, "Votre réponse…", "grammaire", k))); });
-    ["ex3", "ex6", "E"].forEach((k) => W[k] && W[k].append(Ex.textarea("gram:" + k, "Votre réponse…", "grammaire", k)));
-    Object.keys(W).forEach((k) => exTools(W[k], CORR.gram[k], k === "ex2" ? rest(XG, k).filter((x) => !(x.querySelector && x.querySelector("table"))) : rest(XG, k)));
+    runExercises(W, O.grammaire.exercices, "gram", "grammaire");
+    Object.keys(W).forEach((k) => exTools(W[k], CORR.gram[k], (O.grammaire.exercices[k] || {}).type === "conjugaison" ? rest(XG, k).filter((x) => !(x.querySelector && x.querySelector("table"))) : rest(XG, k)));
   };
 
   /* ================= ANALYSE ================= */
@@ -268,7 +308,7 @@
     const h3s = $$("h3", v);
     const sec = (re) => h3s.find((h) => re.test(h.textContent));
     const take = (h) => { const out = []; let n = h.nextElementSibling; while (n && n.tagName !== "H3") { out.push(n); n = n.nextElementSibling; } return out; };
-    const XA = groups(holder(X.analyse), (el) => el.tagName === "H3" ? (/dénouement/.test(el.textContent) ? "den" : /Plans/.test(el.textContent) ? "plans" : /éléments de réponse/.test(el.textContent) ? "rep" : null) : null);
+    const XA = groups(holder(X.analyse), (el) => el.tagName === "H3" ? (RED.test(el.textContent) ? "den" : /Plans/.test(el.textContent) ? "plans" : /éléments de réponse/.test(el.textContent) ? "rep" : null) : null);
 
     const split = (h3, paras, id, extras) => {
       const nodes = take(h3); const grid = App.el(`<div class="split" id="${id}"><div class="left"></div><div class="stick"><div class="small">Extrait (§ ${paras[0]}–${paras[paras.length - 1]}) — cliquez sur une citation <span class="cq">soulignée</span> pour la retrouver dans le texte.</div><div class="extract" style="max-height:70vh">${paras.map((i) => App.renderPar(i)).join("")}</div></div></div>`);
@@ -292,12 +332,12 @@
       if (extras) extras(grid);
       return grid;
     };
-    split(sec(/Explication 1/), range(1, 6), "exp1");
-    split(sec(/Explication 2/), range(107, 129), "exp2", (grid) => {
+    O.analyse.explications.forEach((x) => { const h = sec(new RegExp(x.h3)); if (h) split(h, range(x.de, x.a), x.id, x.redaction && ((grid) => redaction(grid, x))); });
+    function redaction(grid, x) {
       const left = $(".left", grid);
       left.append(App.el(`<h4>À vous : rédigez votre explication</h4>`));
-      const MIN = 120;
-      const ta = Ex.textarea("ana:den", `Votre explication du dénouement (au moins ${MIN} mots pour débloquer le corrigé rédigé)…`, "analyse", "exp2");
+      const MIN = x.redaction.min;
+      const ta = Ex.textarea(x.redaction.cle, `${x.redaction.sujet} (au moins ${MIN} mots pour débloquer le corrigé rédigé)…`, "analyse", x.id);
       ta.style.minHeight = "160px"; left.append(ta);
       const tools = App.el(`<div class="qtools"></div>`); left.append(tools);
       tools.append(Ex.reveal(CORR.den, null, { label: "Voir les éléments de réponse" }).wrap);
@@ -308,9 +348,10 @@
       const upd = () => { const ok = count() >= MIN; lock.disabled = !ok; lock.style.opacity = ok ? 1 : .5; hint.textContent = ok ? "" : `Se débloque à partir de ${MIN} mots (${count()} pour l’instant).`; };
       ta.addEventListener("input", upd); upd();
       lock.onclick = () => { if (!lock.disabled) { full.classList.toggle("show"); lock.textContent = full.classList.contains("show") ? "Masquer l’explication rédigée" : "Lire l’explication rédigée"; } };
-    });
+    }
     // Axes en accordéon
     const hAx = sec(/Axes/);
+    if (hAx) {
     let cur = null; const accs = [];
     take(hAx).forEach((n) => {
       if (n.tagName === "H4") { cur = App.el(`<details class="acc"><summary>${n.innerHTML}</summary><div></div></details>`); n.replaceWith(cur); accs.push(cur); return; }
@@ -322,23 +363,27 @@
     const ctl = App.el(`<div class="ex-bar"><button class="btn sm ghost">Tout déplier</button><button class="btn sm ghost">Tout replier</button></div>`);
     const [bo, bc] = $$("button", ctl); bo.onclick = () => accs.forEach((d) => d.open = true); bc.onclick = () => accs.forEach((d) => d.open = false);
     hAx.after(ctl);
+    }
     const tl = $(".timeline", v);
-    if (tl) {
-      const map = [1, 2, 4, 5, 6, 7];
+    if (tl && O.analyse.frise) {
+      const map = O.analyse.frise.parties;
       $$(":scope > div", tl).forEach((d, k) => { d.style.cursor = "pointer"; d.title = "Aller au texte"; d.onclick = () => App.go("texte", "partie" + map[k]); });
       const max = Math.max(...T.parts.map((p) => p.paras.length));
-      tl.after(App.el(`<div class="bars"><div class="small">Longueur de chaque partie (nombre de paragraphes)</div>${T.parts.map((p, k) => `<div class="row"><span>Partie ${["I", "II", "III", "IV", "V", "VI", "VII"][k]}</span><span class="bar"><i style="width:${p.paras.length / max * 100}%"></i></span><span>${p.paras.length} §</span></div>`).join("")}<p class="small">La partie IV raconte une seule nuit ; la partie VI, dix ans.</p></div>`));
+      tl.after(App.el(`<div class="bars"><div class="small">Longueur de chaque partie (nombre de paragraphes)</div>${T.parts.map((p, k) => `<div class="row"><span>Partie ${roman(k + 1)}</span><span class="bar"><i style="width:${p.paras.length / max * 100}%"></i></span><span>${p.paras.length} §</span></div>`).join("")}${O.analyse.frise.note ? `<p class="small">${O.analyse.frise.note}</p>` : ""}</div>`));
     }
-    const sums = $$("table", v).find((t) => /Somme/.test(t.textContent));
+    const CH = O.analyse.chiffres;
+    const sums = CH && $$("table", v).find((t) => new RegExp(CH.tableau).test(t.textContent));
     if (sums) {
-      const data = [["10 F (roses)", 10], ["400 F (robe)", 400], ["500 F (le faux)", 500], ["18 000 F (héritage)", 18000], ["36 000 F (la rivière)", 36000]];
-      sums.after(App.el(`<div class="bars">${data.map(([l, n]) => `<div class="row"><span>${l}</span><span class="bar"><i style="width:${Math.max(.4, n / 36000 * 100)}%"></i></span><span>${n.toLocaleString("fr-FR")}</span></div>`).join("")}<p class="small">À la même échelle, le vrai prix du bijou (500 F) est presque invisible à côté de la dette (36 000 F).</p></div>`));
-      const repN = rest(XA, "rep"); if (repN.length) sums.closest("details")?.querySelector("div").append(Ex.reveal(null, repN, { label: "Voir les éléments de réponse (frise et sommes)" }).wrap);
+      const data = CH.donnees, top = Math.max(...data.map((d) => d[1]));
+      sums.after(App.el(`<div class="bars">${data.map(([l, n]) => `<div class="row"><span>${l}</span><span class="bar"><i style="width:${Math.max(.4, n / top * 100)}%"></i></span><span>${n.toLocaleString("fr-FR")}</span></div>`).join("")}${CH.note ? `<p class="small">${CH.note}</p>` : ""}</div>`));
+      const repN = rest(XA, "rep"); if (repN.length) sums.closest("details")?.querySelector("div").append(Ex.reveal(null, repN, { label: CH.label || "Voir les éléments de réponse" }).wrap);
     }
     const subj = $$(".box.gold", v).pop();
+    if (subj) {
     const st = App.el(`<div></div>`); subj.after(st);
     st.append(Ex.textarea("ana:sujet", "Votre plan ou vos idées pour l’un des sujets…", "analyse", "visit"));
     const tools = App.el(`<div class="qtools"></div>`); tools.append(Ex.reveal(null, rest(XA, "plans").filter((x) => !x.classList.contains("box")).concat(rest(XA, "plans").filter((x) => x.classList.contains("box"))), { label: "Voir des plans détaillés", all: true }).wrap); st.append(tools);
+    }
     const notions = $$("table", holder(X.annexes))[1];
     if (notions) { v.append(App.el(`<h3 id="notions">Notions littéraires</h3>`)); const w = App.el(`<div class="table-wrap"></div>`); w.append(notions); v.append(w); }
   };
@@ -347,8 +392,8 @@
   App.views.ecrit = (v) => {
     v.innerHTML = E.ecrit;
     const subj = groups(holder(X.ecrit), (el) => el.tagName === "H3" ? (/Sujet (\d)/.exec(el.textContent) || [])[1] || (/Grille/.test(el.textContent) ? "grille" : null) : null);
-    const tools = ["Soudain", "tout à coup", "aussitôt", "le lendemain", "peu à peu", "Certes", "cependant", "en effet", "par conséquent", "d’ailleurs", "ainsi", "en outre", "néanmoins", "En définitive"];
-    const lim = [[300, 400], [300, 400], [450, 600]];
+    const tools = O.ecrit.outils || [];
+    const lim = O.ecrit.limites || [];
     $$(":scope > .box", v).forEach((b, k) => {
       const n = k + 1; const nodes = rest(subj, String(n));
       const iModel = nodes.findIndex((x) => x.classList.contains("model"));
@@ -357,11 +402,11 @@
       b.after(host);
       const inner = $("div", host);
       if (criteria.length) inner.append(Ex.detail(criteria));
-      Ex.editor(inner, { key: "ecrit:s" + n, min: lim[k][0], max: lim[k][1], tools, tab: "ecrit", item: "redaction",
+      Ex.editor(inner, { key: "ecrit:s" + n, min: (lim[k] || [250, 400])[0], max: (lim[k] || [250, 400])[1], tools, tab: "ecrit", item: "redaction",
         onUnlock: () => { const d = Ex.detail(modelPart); App.openModal("Copie modèle — sujet " + n, d); } });
     });
-    const grid = $$("table", v).pop(); Ex.grid(grid, { key: "ecrit:grille", tab: "ecrit", item: "grille" });
-    grid.insertAdjacentHTML("beforebegin", `<p class="small">Auto-évaluez votre texte : choisissez les points pour chaque critère.</p>`);
+    const grid = $$("table", v).pop(); if (grid) { Ex.grid(grid, { key: "ecrit:grille", tab: "ecrit", item: "grille" });
+    grid.insertAdjacentHTML("beforebegin", `<p class="small">Auto-évaluez votre texte : choisissez les points pour chaque critère.</p>`); }
     const gx = rest(subj, "grille"); if (gx.length) { const t = App.el(`<div class="qtools"></div>`); t.append(Ex.reveal(null, gx, { label: "Voir les descripteurs par niveau", all: true }).wrap); v.append(t); }
   };
 
@@ -372,20 +417,19 @@
     const xo = groups(holder(X.oral), keyFn);
     const so = groups(v, keyFn);
     const t = App.el(`<div></div>`); v.querySelector("h2").after(t);
-    Ex.timer(t, [["10 min", 600], ["30 min", 1800], ["7 min", 420], ["5 min", 300], ["2 min", 120]]);
-    t.insertAdjacentHTML("afterbegin", `<p class="small">Minuteur : 10 min de préparation pour les jeux de rôle, 30 min pour le monologue, 5 à 7 min d’exposé.</p>`);
-    const labels = { 1: "Conseils de lecture", 2: "Voir des exemples de répliques", 3: "Voir des arguments et citations", 4: "Voir des plans modèles", 5: "Voir des pistes" };
+    Ex.timer(t, O.oral.minuteur);
+    if (O.oral.aide) t.insertAdjacentHTML("afterbegin", `<p class="small">${O.oral.aide}</p>`);
+    const labels = O.oral.labels || {}, EC = O.oral.ecoute, NO = O.oral.notes || {};
     so.forEach((nodes, k) => {
       const xn = rest(xo, k);
       if (k === "grille") { const tbl = nodes.find((n) => n.tagName === "TABLE"); Ex.grid(tbl, { key: "oral:grille", tab: "oral", item: "grille" }); const tt = App.el(`<div class="qtools"></div>`); tt.append(Ex.reveal(null, xn, { label: "Voir les descripteurs par niveau", all: true }).wrap); tbl.after(tt); return; }
       let anchor = nodes[nodes.length - 1];
       const add = (el) => { anchor.after(el); anchor = el; };
-      if (k === "1") { add(App.el(`<div class="ex-bar"><button class="btn sm" id="say-end">${App.icon("speak")} Écouter le dialogue final (§ 110–129)</button></div>`)); add(Ex.detail(xn)); return; }
-      if (k === "3") add(Ex.textarea("oral:debat", "Mes trois arguments (avec citations)…", "oral", "visit"));
-      if (k === "4") add(Ex.textarea("oral:monologue", "Mon plan d’exposé…", "oral", "visit"));
+      if (EC && k === EC.activite) { add(App.el(`<div class="ex-bar"><button class="btn sm" id="say-end">${App.icon("speak")} ${EC.label}</button></div>`)); add(Ex.detail(xn)); return; }
+      if (NO[k]) add(Ex.textarea(NO[k].cle, NO[k].placeholder, "oral", "visit"));
       const tt = App.el(`<div class="qtools"></div>`); tt.append(Ex.reveal(null, xn, { label: labels[k] || "Voir des pistes", all: true }).wrap); add(tt);
     });
-    const se = $("#say-end", v); if (se) se.onclick = () => App.speak(T.paras.slice(109).join(" "));
+    const se = $("#say-end", v); if (se) se.onclick = () => App.speak(T.paras.slice(EC.de - 1, EC.a || T.paras.length).join(" "));
   };
 
   /* ================= CORRIGÉS ================= */
