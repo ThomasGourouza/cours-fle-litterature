@@ -1,4 +1,4 @@
-/* ===== La Parure — lecteur annoté ===== */
+/* ===== Lecteur annoté ===== */
 (function () {
   "use strict";
   const App = window.App;
@@ -113,11 +113,11 @@
             <div class="legend" id="legend-temps" hidden><b style="color:var(--ps)">passé simple</b> · <b style="color:var(--imp)">imparfait</b> · <b style="color:var(--pqp);text-decoration:underline">plus-que-parfait</b> · <i style="color:var(--cond)">conditionnel</i></div>
           </div>
           <div class="legend"><span style="border-bottom:1.5px dotted var(--gold)">mot</span> : cliquez pour la définition.<br><span class="anno">phrase clé</span> : cliquez pour l’analyse.<br>Sélectionnez du texte pour surligner, annoter ou écouter.<br>Cliquez sur un n° de § pour les questions liées.</div>
-          <div class="ex-bar"><button class="btn sm" id="read-all">${App.icon("play")} Lire le conte</button></div>
+          <div class="ex-bar"><button class="btn sm" id="read-all">${App.icon("play")} Lire le ${App.C.genre}</button></div>
         </aside>
         <article>
-          <h2 class="texte-title">LA PARURE</h2>
-          <div class="texte-src">Guy de Maupassant · <i>Contes du jour et de la nuit</i>, 1885 · texte intégral</div>
+          <h2 class="texte-title">${App.esc(App.C.titre.toUpperCase())}</h2>
+          <div class="texte-src">${App.esc(App.C.auteur)} · ${App.C.source} · texte intégral</div>
           <div class="texte" id="reader">${body}</div>
         </article>
       </div>`;
@@ -218,7 +218,7 @@
   };
 
   function showParQuestions(i) {
-    const qs = Object.entries(window.QUESTIONS_PAR).filter(([n, [a, b]]) => i >= a && i <= b && !(a === 1 && b === 129)).map(([n]) => +n);
+    const qs = Object.entries(window.QUESTIONS_PAR).filter(([n, [a, b]]) => i >= a && i <= b && !(a === 1 && b === T.paras.length)).map(([n]) => +n);
     let html = `<h3>§ ${i}</h3><div class="quote">${App.esc(T.paras[i - 1])}</div>`;
     if (!qs.length) html += `<p class="small">Aucune question de compréhension ne porte spécifiquement sur ce paragraphe.</p>`;
     qs.forEach((n) => {

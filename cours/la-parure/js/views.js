@@ -1,4 +1,4 @@
-/* ===== La Parure — onglets : contenu des deux PDF rendu interactif ===== */
+/* ===== Onglets : contenu des deux PDF rendu interactif ===== */
 (function () {
   "use strict";
   const App = window.App, Ex = App.Ex, E = window.ELEVE, X = window.EXPL, T = window.TEXTE;
@@ -91,20 +91,20 @@
     v.innerHTML = `
       <section class="hero">
         <div>
-          <div class="kicker">Étude de texte interactive · FLE B2–C1</div>
-          <div class="author">Guy de Maupassant</div>
-          <h1>La Parure</h1>
-          <div class="date">Conte paru dans <i>Le Gaulois</i>, 17 février 1884</div>
+          <div class="kicker">Étude de texte interactive · FLE ${App.C.niveau}</div>
+          <div class="author">${App.esc(App.C.auteur)}</div>
+          <h1>${App.esc(App.C.titre)}</h1>
+          <div class="date">${App.C.parution}</div>
           <div class="orn">⁂</div>
           <p>Lisez le texte intégral annoté, cliquez sur les mots et les phrases pour les comprendre, entraînez-vous avec des exercices corrigés et expliqués, et préparez vos productions écrites et orales.</p>
           <div class="cta"><button class="btn" data-go="${last === "accueil" || last === "enseignant" ? "avant" : last}">Commencer / reprendre</button><button class="btn ghost" data-go="texte">Lire le texte</button></div>
         </div>
         <aside class="meta-list">
-          <b>Niveau</b>B2 – C1 (CECRL) · lycée, université, adultes
-          <b>Durée indicative</b>4 séances de 1 h 30 + travail personnel
+          <b>Niveau</b>${App.C.niveau} (CECRL) · lycée, université, adultes
+          <b>Durée indicative</b>${App.C.duree}
           <b>Travailler seul</b>Sous chaque question : « Voir la réponse », puis « Comprendre la réponse » pour l’explication détaillée.
-          <b>Source</b><i>Contes du jour et de la nuit</i>, Marpon et Flammarion, 1885 — Wikisource (domaine public)
-          <b>Documents</b><a href="pdf/La_Parure_dossier_eleve_B2-C1.pdf" download>Dossier élève (PDF, 37 p.)</a><br><a href="pdf/La_Parure_livret_professeur_B2-C1.pdf" download>Livret du professeur (PDF, 50 p.)</a>
+          <b>Source</b>${App.C.sourceLongue}
+          <b>Documents</b><a href="${App.C.pdf.eleve.fichier}" download>Dossier élève (PDF, ${App.C.pdf.eleve.pages} p.)</a><br><a href="${App.C.pdf.prof.fichier}" download>Livret du professeur (PDF, ${App.C.pdf.prof.pages} p.)</a>
           <b>Enseignants</b><a href="#enseignant">Espace enseignant</a> : mode d’emploi, conseils pédagogiques, clé rapide.
         </aside>
       </section>
@@ -147,7 +147,7 @@
         if (n === 4) titres(li);
         const box = answerTools(li, { key: "comp:q" + n, tab: "comprehension", item: "q" + n, corr: CORR.q[n], detail: rest(XQ, "q" + n), noText: n === 4 });
         const pr = window.QUESTIONS_PAR[n];
-        if (pr && !(pr[0] === 1 && pr[1] === 129)) {
+        if (pr && !(pr[0] === 1 && pr[1] === T.paras.length)) {
           const chip = App.el(`<button class="chip">Voir § ${pr[0]}${pr[1] !== pr[0] ? "–" + pr[1] : ""} dans le texte</button>`);
           chip.onclick = () => App.go("texte", "p" + pr[0]); $(".qtools", box).append(chip);
         }
@@ -405,7 +405,7 @@
   App.views.enseignant = (v) => {
     v.innerHTML = `<h2>Espace enseignant</h2>
       <p>Les élèves trouvent sur le site toutes les réponses et explications du livret, reformulées pour un travail en autonomie. Cette page rassemble ce qui relève de la conduite de classe : mode d’emploi, conseils pédagogiques et clé rapide.</p>
-      <div class="ex-bar"><a class="btn" href="pdf/La_Parure_livret_professeur_B2-C1.pdf" download>${App.icon("pdf")} Livret du professeur (PDF)</a><a class="btn ghost" href="pdf/La_Parure_dossier_eleve_B2-C1.pdf" download>${App.icon("pdf")} Dossier élève (PDF)</a></div>
+      <div class="ex-bar"><a class="btn" href="${App.C.pdf.prof.fichier}" download>${App.icon("pdf")} Livret du professeur (PDF)</a><a class="btn ghost" href="${App.C.pdf.eleve.fichier}" download>${App.icon("pdf")} Dossier élève (PDF)</a></div>
       <div class="subtabs" style="margin-top:18px"><button aria-pressed="true" data-s="mode">Mode d’emploi</button><button aria-pressed="false" data-s="conseils">Conseils pédagogiques</button><button aria-pressed="false" data-s="cle">Clé rapide</button></div>
       <div data-p="mode"></div><div data-p="conseils" hidden></div><div data-p="cle" hidden></div>`;
     $("[data-p='mode']", v).innerHTML = X.accueil.replace(/<h2>.*?<\/h2>/, "");

@@ -1,4 +1,4 @@
-/* ===== La Parure — outils : voix, recherche, « mes notes » ===== */
+/* ===== Outils : voix, recherche, « mes notes » ===== */
 (function () {
   "use strict";
   const App = window.App;
@@ -106,10 +106,10 @@
     App.$$("[data-del-w]", b).forEach((x) => x.onclick = () => { delete words[x.dataset.delW]; App.set("words", words); App.openMine(); });
     App.$$("[data-del-h]", b).forEach((x) => x.onclick = () => { const [p, id] = x.dataset.delH.split(":"); App.hl[p] = (App.hl[p] || []).filter((h) => h.id !== id); App.set("hl", App.hl); App.refreshPar(+p); App.openMine(); });
     App.$("#exp-all", b).onclick = () => {
-      let out = "LA PARURE — mes notes\n\n== Mes mots ==\n" + Object.values(words).map((w) => `- ${w.word} (§ ${w.par}) : ${App.norm(w.sentence)}`).join("\n");
+      let out = App.C.titre.toUpperCase() + " — mes notes\n\n== Mes mots ==\n" + Object.values(words).map((w) => `- ${w.word} (§ ${w.par}) : ${App.norm(w.sentence)}`).join("\n");
       out += "\n\n== Surlignages et notes ==\n" + hls.map((h) => `- § ${h.p} : « ${App.norm(T.paras[h.p - 1].slice(h.s, h.e))} »${h.note ? "\n  Note : " + h.note : ""}`).join("\n");
       out += "\n\n== Mes réponses ==\n" + Object.entries(App.answers).map(([k, v]) => `[${k}]\n${typeof v === "string" ? v : JSON.stringify(v)}`).join("\n\n");
-      App.download("la-parure-mes-notes.txt", out);
+      App.download(App.C.slug + "-mes-notes.txt", out);
     };
   };
 })();

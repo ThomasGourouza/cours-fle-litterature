@@ -1,4 +1,4 @@
-/* ===== La Parure — moteurs d'exercices ===== */
+/* ===== Moteurs d'exercices ===== */
 (function () {
   "use strict";
   const App = window.App;

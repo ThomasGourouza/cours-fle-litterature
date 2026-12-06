@@ -1,7 +1,8 @@
-/* ===== La Parure — noyau : état, routeur, barre d'outils, panneau ===== */
+/* ===== Noyau : état, routeur, barre d'outils, panneau ===== */
 (function () {
   "use strict";
-  const App = (window.App = { views: {}, tabs: [] });
+  const C = window.COURS;
+  const App = (window.App = { views: {}, tabs: [], C });
   const root = document.documentElement;
 
   /* ---------- Utilitaires ---------- */
@@ -29,7 +30,7 @@
   };
 
   /* ---------- Stockage local ---------- */
-  const NS = "parure:";
+  const NS = C.ns;
   App.get = (k, d) => { try { const v = localStorage.getItem(NS + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   App.set = (k, v) => { try { localStorage.setItem(NS + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } };
   App.prefs = App.get("prefs", {});
@@ -88,7 +89,7 @@
     App.views[tab.id](view, sub);
     App.addPager(view, tab);
     App.done(tab.id, "visit");
-    document.title = tab.label + " — La Parure";
+    document.title = tab.label + " — " + C.titre;
     App.closePanel(); App.hideSel && App.hideSel();
     if (sub) requestAnimationFrame(() => App.scrollToId(sub)); else window.scrollTo({ top: 0 });
   };
@@ -124,8 +125,8 @@
       ${btn("tb-mine", "notes", "Mes notes", "Mes mots, surlignages et notes")}
       ${btn("tb-annot", "annot", "Annotations", "Afficher ou masquer les annotations du texte")}
       <span class="tb-sep"></span>
-      <a class="tb" href="pdf/La_Parure_dossier_eleve_B2-C1.pdf" download title="Télécharger le dossier élève (PDF)">${App.icon("pdf")}<span class="lbl">PDF élève</span></a>
-      <a class="tb" href="pdf/La_Parure_livret_professeur_B2-C1.pdf" download title="Télécharger le livret du professeur (PDF)">${App.icon("pdf")}<span class="lbl">Livret prof</span></a>
+      <a class="tb" href="${C.pdf.eleve.fichier}" download title="Télécharger le dossier élève (PDF)">${App.icon("pdf")}<span class="lbl">PDF élève</span></a>
+      <a class="tb" href="${C.pdf.prof.fichier}" download title="Télécharger le livret du professeur (PDF)">${App.icon("pdf")}<span class="lbl">Livret prof</span></a>
       ${btn("tb-print", "print", "Imprimer", "Imprimer cette page")}
       ${btn("tb-focus", "focus", "Concentration", "Mode concentration (masque la navigation)", "focus-keep")}
       ${btn("tb-reset", "reset", "Réinitialiser", "Effacer mes réponses et ma progression")}`;
@@ -169,6 +170,8 @@
   }
 
   App.start = () => {
+    App.$("#logo").textContent = C.titre; App.$("#byline").textContent = C.auteur + " · " + C.niveau;
+    App.$("#credit").innerHTML = C.credit; App.$("#foot-eleve").href = C.pdf.eleve.fichier; App.$("#foot-prof").href = C.pdf.prof.fichier;
     buildTabs(); buildToolbar();
     App.$("#panel-close").onclick = App.closePanel; App.$("#scrim").onclick = App.closePanel;
     App.$("#modal-close").onclick = App.closeModal;
